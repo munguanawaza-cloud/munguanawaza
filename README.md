@@ -1,6 +1,6 @@
 # MUNGU ANA WEZA — Official Web Platform
 
-- **Domain:** https://<الدومين-الصحيح>
+- **Domain:** https://mungunaweza.com
 - **Organization:** MUNGU ANA WEZA SARLU
 - **Location:** Kolwezi, Lualaba, Democratic Republic of the Congo
-- **Contact:** contact@<الدومين-الصحيح>
+- **Contact:** contact@mungunaweza.com
