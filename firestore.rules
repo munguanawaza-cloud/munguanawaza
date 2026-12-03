@@ -1,233 +1,150 @@
 rules_version = '2';
-
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Default-deny global safety net
-    match /{document=**} {
-      allow read, write: if false;
-    }
+    match /{document=**} { allow read, write: if false; }
+    function isValidId(id) { return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+    function isEmailVerified() { return isSignedIn() && request.auth.token.email_verified == true; }
+    function isOwner(uid) { return isSignedIn() && request.auth.uid == uid; }
+    function isBootstrappedAdmin() { return isEmailVerified() && request.auth.token.email == 'munguanawaza@gmail.com'; }
+    function isAdmin() { return isBootstrappedAdmin() || (isEmailVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))); }
+    // Dedicated claim is additive; all grants must be assigned by trusted server-side code.
+    function isAdsAdmin() { return isAdmin() || (isEmailVerified() && request.auth.token.admin == true); }
 
-    // Global hardened primitives
-    function isValidId(id) {
-      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    function isAdImagePath(path, uid, adId) {
+      return path is string && path.matches('^ads/' + uid + '/' + adId + '/[1-3]$');
     }
-
-    function incoming() {
-      return request.resource.data;
+    function hasValidAdImages(images, uid, adId) {
+      return images is list && images.size() <= 3
+        && (images.size() < 1 || isAdImagePath(images[0], uid, adId))
+        && (images.size() < 2 || isAdImagePath(images[1], uid, adId))
+        && (images.size() < 3 || isAdImagePath(images[2], uid, adId))
+        && (images.size() < 2 || images[0] != images[1])
+        && (images.size() < 3 || (images[0] != images[2] && images[1] != images[2]));
     }
-
-    function existing() {
-      return resource.data;
+    function isValidAd(data, adId) {
+      return isValidId(adId)
+        && data.keys().hasAll(['userId','title','description','price','currency','categoryId','location','images','status','createdAt','updatedAt','views','inquiries'])
+        && data.keys().hasOnly(['userId','title','description','price','currency','categoryId','location','images','status','createdAt','updatedAt','views','inquiries','expiresAt','reviewedAt','reviewedBy','rejectionReason'])
+        && isValidId(data.userId)
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 120
+        && data.description is string && data.description.size() >= 10 && data.description.size() <= 5000
+        && (data.price is int || data.price is float) && data.price > 0
+        && data.currency in ['USD','CDF'] && isValidId(data.categoryId)
+        && data.location is map && data.location.keys().hasAll(['city','area']) && data.location.keys().hasOnly(['city','area'])
+        && data.location.city is string && data.location.city.size() >= 1 && data.location.city.size() <= 80
+        && data.location.area is string && data.location.area.size() >= 1 && data.location.area.size() <= 120
+        && hasValidAdImages(data.images, data.userId, adId)
+        && data.status in ['draft','pending','rejected','published']
+        && data.createdAt is timestamp && data.updatedAt is timestamp
+        && data.views is int && data.views >= 0 && data.inquiries is int && data.inquiries >= 0
+        && (!data.keys().hasAny(['expiresAt']) || data.expiresAt is timestamp)
+        && (!data.keys().hasAny(['reviewedAt']) || data.reviewedAt is timestamp)
+        && (!data.keys().hasAny(['reviewedBy']) || isValidId(data.reviewedBy))
+        && (!data.keys().hasAny(['rejectionReason']) || (data.rejectionReason is string && data.rejectionReason.size() <= 500));
     }
-
-    function isSignedIn() {
-      return request.auth != null;
+    function isValidCategory(data) {
+      return data.keys().hasAll(['name','icon','active','sortOrder']) && data.keys().hasOnly(['name','icon','active','sortOrder'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.icon is string && data.icon.size() <= 64 && data.active is bool && data.sortOrder is int && data.sortOrder >= 0;
     }
-
-    function isEmailVerified() {
-      return isSignedIn() && request.auth.token.email_verified == true;
+    function isValidAdPayment(data) {
+      return data.keys().hasAll(['adId','userId','amount','currency','status','createdAt','updatedAt'])
+        && data.keys().hasOnly(['adId','userId','amount','currency','status','createdAt','updatedAt','provider','providerReference','verifiedBy','verifiedAt'])
+        && isValidId(data.adId) && isValidId(data.userId)
+        && (data.amount is int || data.amount is float) && data.amount > 0
+        && data.currency in ['USD','CDF'] && data.status in ['pending','verified']
+        && data.createdAt is timestamp && data.updatedAt is timestamp
+        && (!data.keys().hasAny(['provider']) || data.provider in ['cash','mobile_money','bank','manual'])
+        && (!data.keys().hasAny(['providerReference']) || (data.providerReference is string && data.providerReference.size() <= 128))
+        && ((data.status == 'pending' && !data.keys().hasAny(['verifiedBy','verifiedAt']))
+          || (data.status == 'verified' && data.keys().hasAll(['verifiedBy','verifiedAt']) && isValidId(data.verifiedBy) && data.verifiedAt is timestamp));
     }
-
-    function isOwner(uid) {
-      return isSignedIn() && request.auth.uid == uid;
-    }
-
-    // Verified bootstrapped admin (zero DB read for list queries)
-    function isBootstrappedAdmin() {
-      return isEmailVerified() && request.auth.token.email == 'munguanawaza@gmail.com';
-    }
-
-    // Full admin check (token bootstrap + /admins/{uid} lookup for get/write)
-    function isAdmin() {
-      return isBootstrappedAdmin() || (
-        isEmailVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-      );
-    }
-
-    // Validation Blueprint: ChatMessage
     function isValidChatMessage(data) {
-      return data.keys().hasAll([
-          'channel',
-          'senderUid',
-          'senderName',
-          'senderRole',
-          'message',
-          'createdAt'
-        ])
-        && data.keys().hasOnly([
-          'channel',
-          'senderUid',
-          'senderName',
-          'senderRole',
-          'message',
-          'createdAt'
-        ])
-        && data.channel == 'kolwezi-dispatch'
-        && data.senderUid == request.auth.uid
-        && isValidId(data.senderUid)
-        && data.senderName is string
-        && data.senderName.size() >= 1
-        && data.senderName.size() <= 80
-        && data.senderRole in ['Chauffeur', 'Commerçant', 'Employé', 'Admin']
-        && (data.senderRole != 'Admin' || isAdmin())
-        && data.message is string
-        && data.message.size() >= 1
-        && data.message.size() <= 1000
-        && data.createdAt is timestamp;
+      return data.keys().hasAll(['channel','senderUid','senderName','senderRole','message','createdAt'])
+        && data.keys().hasOnly(['channel','senderUid','senderName','senderRole','message','createdAt'])
+        && data.channel == 'kolwezi-dispatch' && data.senderUid == request.auth.uid && isValidId(data.senderUid)
+        && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 80
+        && data.senderRole in ['Chauffeur','Commerçant','Employé','Admin'] && (data.senderRole != 'Admin' || isAdmin())
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 1000 && data.createdAt is timestamp;
     }
-
-    // Validation Blueprint: DeliveryOrder
     function isValidOrder(data) {
-      return data.keys().hasAll([
-          'creatorUid',
-          'creatorName',
-          'customer',
-          'details',
-          'status',
-          'acceptedByUid',
-          'acceptedByName',
-          'createdAt',
-          'updatedAt'
-        ])
-        && data.keys().hasOnly([
-          'creatorUid',
-          'creatorName',
-          'customer',
-          'details',
-          'status',
-          'acceptedByUid',
-          'acceptedByName',
-          'createdAt',
-          'updatedAt'
-        ])
-        && isValidId(data.creatorUid)
-        && data.creatorName is string
-        && data.creatorName.size() >= 1
-        && data.creatorName.size() <= 80
-        && data.customer is string
-        && data.customer.size() >= 2
-        && data.customer.size() <= 120
-        && data.details is string
-        && data.details.size() >= 2
-        && data.details.size() <= 500
-        && data.status in ['pending', 'accepted', 'completed', 'cancelled']
-        && data.acceptedByUid is string
-        && data.acceptedByUid.size() <= 128
-        && data.acceptedByName is string
-        && data.acceptedByName.size() <= 80
-        && data.createdAt is timestamp
-        && data.updatedAt is timestamp;
+      return data.keys().hasAll(['creatorUid','creatorName','customer','details','status','acceptedByUid','acceptedByName','createdAt','updatedAt'])
+        && data.keys().hasOnly(['creatorUid','creatorName','customer','details','status','acceptedByUid','acceptedByName','createdAt','updatedAt'])
+        && isValidId(data.creatorUid) && data.creatorName is string && data.creatorName.size() >= 1 && data.creatorName.size() <= 80
+        && data.customer is string && data.customer.size() >= 2 && data.customer.size() <= 120
+        && data.details is string && data.details.size() >= 2 && data.details.size() <= 500
+        && data.status in ['pending','accepted','completed','cancelled']
+        && data.acceptedByUid is string && data.acceptedByUid.size() <= 128
+        && data.acceptedByName is string && data.acceptedByName.size() <= 80 && data.createdAt is timestamp && data.updatedAt is timestamp;
     }
 
-    // Health check document for startup server connectivity test
     match /test/{docId} {
       allow get: if docId == 'connection';
       allow list, create, update, delete: if false;
     }
-
-    // Administrator grants (read by owner or bootstrapped admin)
     match /admins/{uid} {
       allow get: if isSignedIn() && isValidId(uid) && (isOwner(uid) || isBootstrappedAdmin());
       allow list: if isBootstrappedAdmin();
       allow create, update, delete: if false;
     }
-
-    // Internal Dispatch Chat (kolwezi_chat)
     match /kolwezi_chat/{messageId} {
-      allow get: if isEmailVerified()
-        && isValidId(messageId)
-        && existing().channel == 'kolwezi-dispatch';
-      allow list: if isEmailVerified()
-        && existing().channel == 'kolwezi-dispatch';
-      allow create: if isEmailVerified()
-        && isValidId(messageId)
-        && isValidChatMessage(incoming())
-        && incoming().createdAt == request.time;
+      allow get: if isEmailVerified() && isValidId(messageId) && existing().channel == 'kolwezi-dispatch';
+      allow list: if isEmailVerified() && existing().channel == 'kolwezi-dispatch';
+      allow create: if isEmailVerified() && isValidId(messageId) && isValidChatMessage(incoming()) && incoming().createdAt == request.time;
       allow update: if false;
       allow delete: if isAdmin() && isValidId(messageId);
     }
-
-    // Delivery Orders (orders)
     match /orders/{orderId} {
-      allow get: if isEmailVerified()
-        && isValidId(orderId)
-        && (
-          existing().status == 'pending'
-          || existing().creatorUid == request.auth.uid
-          || existing().acceptedByUid == request.auth.uid
-          || isAdmin()
-        );
-
-      allow list: if isEmailVerified()
-        && (
-          existing().status == 'pending'
-          || existing().creatorUid == request.auth.uid
-          || existing().acceptedByUid == request.auth.uid
-          || isBootstrappedAdmin()
-        );
-
-      allow create: if isEmailVerified()
-        && isValidId(orderId)
-        && isValidOrder(incoming())
-        && incoming().creatorUid == request.auth.uid
-        && incoming().status == 'pending'
-        && incoming().acceptedByUid == ''
-        && incoming().acceptedByName == ''
-        && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time;
-
-      allow update: if isEmailVerified()
-        && isValidId(orderId)
-        && isValidOrder(incoming())
-        && incoming().creatorUid == existing().creatorUid
-        && incoming().creatorName == existing().creatorName
-        && incoming().createdAt == existing().createdAt
-        && incoming().updatedAt == request.time
-        && (
-          isAdmin()
-          || (
-            existing().status != 'completed'
-            && existing().status != 'cancelled'
-            && (
-              (
-                existing().status == 'pending'
-                && incoming().status == 'accepted'
-                && incoming().acceptedByUid == request.auth.uid
-                && isValidId(incoming().acceptedByUid)
-                && incoming().acceptedByName.size() >= 1
-                && incoming().diff(existing()).affectedKeys().hasOnly([
-                  'status',
-                  'acceptedByUid',
-                  'acceptedByName',
-                  'updatedAt'
-                ])
-              )
-              || (
-                existing().status == 'accepted'
-                && (
-                  existing().acceptedByUid == request.auth.uid
-                  || existing().creatorUid == request.auth.uid
-                )
-                && incoming().status == 'completed'
-                && incoming().diff(existing()).affectedKeys().hasOnly([
-                  'status',
-                  'updatedAt'
-                ])
-              )
-              || (
-                existing().status == 'pending'
-                && existing().creatorUid == request.auth.uid
-                && incoming().status == 'cancelled'
-                && incoming().diff(existing()).affectedKeys().hasOnly([
-                  'status',
-                  'updatedAt'
-                ])
-              )
-            )
-          )
-        );
-
+      allow get: if isEmailVerified() && isValidId(orderId) && (existing().status == 'pending' || existing().creatorUid == request.auth.uid || existing().acceptedByUid == request.auth.uid || isAdmin());
+      allow list: if isEmailVerified() && (existing().status == 'pending' || existing().creatorUid == request.auth.uid || existing().acceptedByUid == request.auth.uid || isBootstrappedAdmin());
+      allow create: if isEmailVerified() && isValidId(orderId) && isValidOrder(incoming()) && incoming().creatorUid == request.auth.uid && incoming().status == 'pending' && incoming().acceptedByUid == '' && incoming().acceptedByName == '' && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isEmailVerified() && isValidId(orderId) && isValidOrder(incoming())
+        && incoming().creatorUid == existing().creatorUid && incoming().creatorName == existing().creatorName && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time
+        && (isAdmin() || (existing().status != 'completed' && existing().status != 'cancelled'
+          && ((existing().status == 'pending' && incoming().status == 'accepted' && incoming().acceptedByUid == request.auth.uid && isValidId(incoming().acceptedByUid) && incoming().acceptedByName.size() >= 1 && incoming().diff(existing()).affectedKeys().hasOnly(['status','acceptedByUid','acceptedByName','updatedAt']))
+          || (existing().status == 'accepted' && (existing().acceptedByUid == request.auth.uid || existing().creatorUid == request.auth.uid) && incoming().status == 'completed' && incoming().diff(existing()).affectedKeys().hasOnly(['status','updatedAt']))
+          || (existing().status == 'pending' && existing().creatorUid == request.auth.uid && incoming().status == 'cancelled' && incoming().diff(existing()).affectedKeys().hasOnly(['status','updatedAt']))));
       allow delete: if isAdmin() && isValidId(orderId);
+    }
+    match /ads/{adId} {
+      // Public docs are whole-document reads. Never place contact or payment secrets here.
+      allow get, list: if isAdsAdmin()
+        || (existing().status == 'published' && existing().expiresAt is timestamp && existing().expiresAt > request.time)
+        || (isEmailVerified() && existing().userId == request.auth.uid);
+      allow create: if isEmailVerified() && isValidAd(incoming(), adId) && incoming().userId == request.auth.uid
+        && incoming().status in ['draft','pending'] && incoming().createdAt == request.time && incoming().updatedAt == request.time
+        && incoming().views == 0 && incoming().inquiries == 0 && !incoming().keys().hasAny(['expiresAt','reviewedAt','reviewedBy','rejectionReason']);
+      allow update: if isEmailVerified() && isValidAd(incoming(), adId) && existing().userId == request.auth.uid
+        && existing().status in ['draft','pending','rejected'] && incoming().userId == existing().userId && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time && incoming().views == existing().views && incoming().inquiries == existing().inquiries
+        && incoming().status in ['draft','pending'] && incoming().diff(existing()).affectedKeys().hasOnly(['title','description','price','currency','categoryId','location','images','status','updatedAt']);
+      allow update: if isAdsAdmin() && isValidAd(incoming(), adId) && existing().status == 'pending'
+        && incoming().userId == existing().userId && incoming().createdAt == existing().createdAt && incoming().views == existing().views && incoming().inquiries == existing().inquiries
+        && incoming().status in ['published','rejected'] && incoming().updatedAt == request.time && incoming().reviewedAt == request.time && incoming().reviewedBy == request.auth.uid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status','updatedAt','reviewedAt','reviewedBy','rejectionReason','expiresAt'])
+        && ((incoming().status == 'published' && incoming().expiresAt is timestamp && incoming().expiresAt > request.time && !incoming().keys().hasAny(['rejectionReason']))
+          || (incoming().status == 'rejected' && incoming().rejectionReason is string && incoming().rejectionReason.size() >= 1 && incoming().rejectionReason.size() <= 500));
+      allow delete: if isAdsAdmin() && isValidId(adId);
+    }
+    match /categories/{categoryId} {
+      allow get, list: if isAdsAdmin() || existing().active == true;
+      allow create: if isAdsAdmin() && isValidId(categoryId) && isValidCategory(incoming());
+      allow update: if isAdsAdmin() && isValidId(categoryId) && isValidCategory(incoming());
+      allow delete: if isAdsAdmin() && isValidId(categoryId);
+    }
+    match /ad_payments/{paymentId} {
+      allow get, list: if isAdsAdmin() || (isEmailVerified() && existing().userId == request.auth.uid);
+      // Staff record payments after manual confirmation; no client-submitted proof is accepted here.
+      allow create: if isAdsAdmin() && isValidId(paymentId) && isValidAdPayment(incoming()) && incoming().createdAt == request.time && incoming().updatedAt == request.time
+        && (incoming().status != 'verified' || (incoming().verifiedBy == request.auth.uid && incoming().verifiedAt == request.time));
+      allow update: if isAdsAdmin() && isValidId(paymentId) && isValidAdPayment(incoming()) && existing().status == 'pending' && incoming().status == 'verified'
+        && incoming().adId == existing().adId && incoming().userId == existing().userId && incoming().amount == existing().amount && incoming().currency == existing().currency
+        && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && incoming().verifiedBy == request.auth.uid && incoming().verifiedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status','updatedAt','verifiedBy','verifiedAt']);
+      allow delete: if false;
     }
   }
 }
