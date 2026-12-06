@@ -1,9 +1,10 @@
 {
-  "domain": "mungunaweza.com",
-  "wwwDomain": "www.mungunaweza.com",
-  "organization": "MUNGU ANA WEZA SARLU / HAMADA GROUP",
+  "domain": "munguanaweza.com",
+  "wwwDomain": "www.munguanaweza.com",
+  "organization": "MUNGU ANA WEZA TECH",
   "location": "Kolwezi, Lualaba, DRC",
-  "contactEmail": "contact@mungunaweza.com",
+  "contactEmail": "muunguanawaza@gmail.com",
+  "contactPhone": "+2433891733969",
   "repository": "https://github.com/munguanawaza-cloud/munguanawaza.git",
   "branch": "main"
 }
