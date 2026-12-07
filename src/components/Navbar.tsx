@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, Globe, Menu, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { Language, TranslationContent } from '../i18n/translations';
+import { PWAInstallButton } from './PWAControls';
 
 interface NavbarProps {
   lang: Language;
   onChangeLang: (lang: Language) => void;
   t: TranslationContent['nav'];
   a11y: TranslationContent['a11y'];
+  pwa: TranslationContent['pwa'];
 }
 
 const LANGUAGES: { code: Language; label: string; nativeName: string }[] = [
@@ -16,7 +18,7 @@ const LANGUAGES: { code: Language; label: string; nativeName: string }[] = [
   { code: 'ar', label: 'AR', nativeName: 'العربية' },
 ];
 
-export function Navbar({ lang, onChangeLang, t, a11y }: NavbarProps) {
+export function Navbar({ lang, onChangeLang, t, a11y, pwa }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const langMenuRef = useRef<HTMLDivElement | null>(null);
@@ -129,8 +131,9 @@ export function Navbar({ lang, onChangeLang, t, a11y }: NavbarProps) {
           ))}
         </nav>
 
-        {/* Zone 3: Language Switcher Dropdown + Mobile Menu Trigger */}
+        {/* Zone 3: PWA Install Button + Language Switcher Dropdown + Mobile Menu Trigger */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <PWAInstallButton t={pwa} />
           <div ref={langMenuRef} className="relative">
             <button
               type="button"
@@ -138,13 +141,24 @@ export function Navbar({ lang, onChangeLang, t, a11y }: NavbarProps) {
               aria-label={a11y.languageSelector}
               aria-haspopup="menu"
               aria-expanded={langMenuOpen}
-              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#D4AF37]/50 bg-[#111111] px-3 sm:px-3.5 text-xs font-bold tracking-wider text-white transition-colors duration-150 hover:border-[#D4AF37] hover:text-[#D4AF37] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+              className="group/langbtn inline-flex h-10 items-center gap-1.5 rounded-full border border-[#D4AF37]/50 bg-[#111111] px-3.5 sm:px-4 text-xs font-bold tracking-wider text-white transition-all duration-300 hover:border-[#D4AF37] hover:bg-[#D4AF37]/10 hover:shadow-[0_0_20px_rgba(212,175,55,0.25)] hover:text-[#D4AF37] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
             >
-              <Globe className="h-3.5 w-3.5 text-[#D4AF37] shrink-0" aria-hidden="true" />
-              <span>{activeLanguage.label}</span>
+              <Globe className="h-3.5 w-3.5 text-[#D4AF37] shrink-0 transition-transform duration-300 group-hover/langbtn:rotate-12" aria-hidden="true" />
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={lang}
+                  initial={{ opacity: 0, y: -4, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 4, scale: 0.95 }}
+                  transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                  className="text-[#D4AF37] font-mono font-bold"
+                >
+                  {activeLanguage.label}
+                </motion.span>
+              </AnimatePresence>
               <ChevronDown
-                className={`h-3.5 w-3.5 text-[#D4AF37] transition-transform duration-200 ${
-                  langMenuOpen ? 'rotate-180' : ''
+                className={`h-3.5 w-3.5 text-[#D4AF37] transition-transform duration-300 ${
+                  langMenuOpen ? 'rotate-180 scale-110' : 'group-hover/langbtn:translate-y-0.5'
                 }`}
                 aria-hidden="true"
               />
@@ -167,7 +181,7 @@ export function Navbar({ lang, onChangeLang, t, a11y }: NavbarProps) {
                       : { opacity: 0, y: -4, scale: 0.98 }
                   }
                   transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                  className="absolute end-0 top-full mt-2 w-44 origin-top overflow-hidden rounded-2xl border border-[#D4AF37]/35 bg-[#111111]/95 p-1.5 shadow-[0_18px_40px_rgba(0,0,0,0.75)] backdrop-blur-xl z-50"
+                  className="absolute end-0 top-full mt-2 w-48 origin-top overflow-hidden rounded-2xl border border-[#D4AF37]/35 bg-[#111111]/95 p-1.5 shadow-[0_18px_40px_rgba(0,0,0,0.75)] backdrop-blur-xl z-50"
                 >
                   {LANGUAGES.map((item) => {
                     const active = lang === item.code;
@@ -181,20 +195,26 @@ export function Navbar({ lang, onChangeLang, t, a11y }: NavbarProps) {
                           onChangeLang(item.code);
                           setLangMenuOpen(false);
                         }}
-                        className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] ${
+                        className={`group/item flex w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] ${
                           active
-                            ? 'bg-[#D4AF37]/15 text-[#D4AF37]'
-                            : 'text-neutral-200 hover:bg-white/5 hover:text-white'
+                            ? 'bg-[#D4AF37]/20 text-[#D4AF37] shadow-[0_0_15px_rgba(212,175,55,0.25)] ring-1 ring-[#D4AF37]/50'
+                            : 'text-neutral-200 hover:bg-[#D4AF37]/10 hover:text-[#D4AF37] hover:translate-x-1'
                         }`}
                       >
-                        <span className="flex items-center gap-2">
-                          <span className="font-mono text-[11px] uppercase tracking-wider text-[#D4AF37]">
+                        <span className="flex items-center gap-2.5">
+                          <span className={`font-mono text-[11px] uppercase tracking-wider transition-colors duration-200 ${active ? 'text-[#D4AF37] font-bold' : 'text-[#D4AF37]/80 group-hover/item:text-[#D4AF37]'}`}>
                             {item.label}
                           </span>
-                          <span>{item.nativeName}</span>
+                          <span className="transition-colors duration-200">{item.nativeName}</span>
                         </span>
                         {active && (
-                          <Check className="h-3.5 w-3.5 text-[#D4AF37] shrink-0" aria-hidden="true" />
+                          <motion.div
+                            initial={{ scale: 0, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                          >
+                            <Check className="h-3.5 w-3.5 text-[#D4AF37] shrink-0" aria-hidden="true" />
+                          </motion.div>
                         )}
                       </button>
                     );
