@@ -1,0 +1,17 @@
+# MUNGU ANA WEZA TECH
+
+> Official website: https://munguanaweza.com
+> Market focus: Kolwezi, Lualaba, DRC
+> Contact: muunguanawaza@gmail.com | WhatsApp: +2433891733969
+
+## Current public website
+
+This repository currently contains a multilingual React/Vite company website describing MUNGU ANA WEZA technology services and its software products. The existence of roadmap or promotional content does not establish that marketplace listings, ordering, subscriptions, or checkout are operational.
+
+## Customer contact
+
+Use the official email or WhatsApp contact listed above. Quote submission and AI features must be confirmed as operational on the deployed environment before they are represented as completed transactions or live services.
+
+## Source
+
+https://github.com/munguanawaza-cloud/munguanawaza
