@@ -1,0 +1,15 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Private by default. No public image reads until a trusted publication-aware delivery endpoint exists.
+    match /ads/{uid}/{adId}/{imageNumber} {
+      allow read: if request.auth != null && request.auth.token.email_verified == true && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.token.email_verified == true && request.auth.uid == uid
+        && adId.matches('^[a-zA-Z0-9_-]{1,128}$') && imageNumber.matches('^[1-3]$')
+        && request.resource.size < 5 * 1024 * 1024 && request.resource.contentType.matches('image/(jpeg|png|webp)');
+      allow delete: if request.auth != null && request.auth.token.email_verified == true && request.auth.uid == uid
+        && adId.matches('^[a-zA-Z0-9_-]{1,128}$') && imageNumber.matches('^[1-3]$');
+    }
+    match /{allPaths=**} { allow read, write: if false; }
+  }
+}
