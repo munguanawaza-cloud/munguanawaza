@@ -133,7 +133,8 @@ service cloud.firestore {
       allow get, list: if isAdsAdmin() || existing().active == true;
       allow create: if isAdsAdmin() && isValidId(categoryId) && isValidCategory(incoming());
       allow update: if isAdsAdmin() && isValidId(categoryId) && isValidCategory(incoming());
-      allow delete: if isAdsAdmin() && isValidId(categoryId);
+      // Categories are archived with active=false; never hard-delete referenced categories.
+      allow delete: if false;
     }
     match /ad_payments/{paymentId} {
       allow get, list: if isAdsAdmin() || (isEmailVerified() && existing().userId == request.auth.uid);
