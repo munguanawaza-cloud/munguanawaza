@@ -2,7 +2,7 @@ import { after, before, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { collection, doc, getDoc, getDocs, serverTimestamp, setDoc, updateDoc, Timestamp } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, updateDoc, Timestamp, where } from 'firebase/firestore';
 
 const PROJECT_ID = 'demo-mungu-anaweza';
 const DATABASE_ID = 'ai-studio-munguanaweza-905bb4ff-52f9-4c65-b5cf-dbafdb709862';
@@ -56,6 +56,19 @@ after(async () => { await env?.cleanup(); });
 test('anonymous users can read published, unexpired ads', async () => {
   const db = env.unauthenticatedContext().firestore();
   await assertSucceeds(getDoc(doc(db, 'ads', 'published-ad')));
+});
+
+test('public market query can list only published, unexpired ads', async () => {
+  const db = env.unauthenticatedContext().firestore();
+  const publicAds = query(
+    collection(db, 'ads'),
+    where('status', '==', 'published'),
+    where('expiresAt', '>', Timestamp.now()),
+    limit(60)
+  );
+  const snapshot = await assertSucceeds(getDocs(publicAds));
+  assert.equal(snapshot.size, 1);
+  assert.equal(snapshot.docs[0].id, 'published-ad');
 });
 
 test('anonymous users cannot read expired or pending ads', async () => {
