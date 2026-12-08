@@ -2,7 +2,8 @@
   "firestore": [
     {
       "database": "ai-studio-munguanaweza-905bb4ff-52f9-4c65-b5cf-dbafdb709862",
-      "rules": "firestore.rules"
+      "rules": "firestore.rules",
+      "indexes": "firestore.indexes.json"
     }
   ],
   "storage": [
