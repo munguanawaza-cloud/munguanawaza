@@ -2,7 +2,7 @@ import { after, before, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { collection, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, updateDoc, Timestamp, where } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, updateDoc, Timestamp, where, deleteDoc } from 'firebase/firestore';
 
 const PROJECT_ID = 'demo-mungu-anaweza';
 const DATABASE_ID = 'ai-studio-munguanaweza-905bb4ff-52f9-4c65-b5cf-dbafdb709862';
@@ -31,6 +31,12 @@ beforeEach(async () => {
   await env.clearFirestore();
   await env.withSecurityRulesDisabled(async context => {
     const db = context.firestore();
+    await setDoc(doc(db, 'categories', 'vehicles'), {
+      name: 'Vehicles', icon: 'car', active: true, sortOrder: 1
+    });
+    await setDoc(doc(db, 'categories', 'archived'), {
+      name: 'Archived', icon: 'archive', active: false, sortOrder: 99
+    });
     await setDoc(doc(db, 'ads', 'published-ad'), {
       ...ad('seller1', 'published'),
       createdAt: Timestamp.fromDate(new Date('2026-01-01T00:00:00Z')),
@@ -52,6 +58,23 @@ beforeEach(async () => {
 });
 
 after(async () => { await env?.cleanup(); });
+
+test('public category query returns only active categories and admins cannot hard-delete them', async () => {
+  const publicDb = env.unauthenticatedContext().firestore();
+  const activeCategories = query(
+    collection(publicDb, 'categories'),
+    where('active', '==', true)
+  );
+  const snapshot = await assertSucceeds(getDocs(activeCategories));
+  assert.equal(snapshot.size, 1);
+  assert.equal(snapshot.docs[0].id, 'vehicles');
+
+  const adminDb = env.authenticatedContext('moderator1', {
+    email_verified: true,
+    admin: true
+  }).firestore();
+  await assertFails(deleteDoc(doc(adminDb, 'categories', 'vehicles')));
+});
 
 test('anonymous users can read published, unexpired ads', async () => {
   const db = env.unauthenticatedContext().firestore();
