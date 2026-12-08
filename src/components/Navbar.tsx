@@ -24,9 +24,13 @@ export function Navbar({ lang, onChangeLang, t, a11y, pwa }: NavbarProps) {
   const langMenuRef = useRef<HTMLDivElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
 
+  const marketLabel = lang === 'ar' ? 'السوق المحلي' : lang === 'en' ? 'Local Market' : 'Marché local';
+  const marketLink = { href: '#local-market', label: marketLabel };
+
   const desktopLinks = [
     { href: '#pieces-pro', label: t.piecesPro },
     { href: '#soko-mungu', label: t.sokoMungu },
+    marketLink,
     { href: '#mungu-ai', label: t.munguAi },
     { href: '#tarifs', label: t.tarifs },
     { href: '#contact', label: t.contact },
@@ -36,6 +40,7 @@ export function Navbar({ lang, onChangeLang, t, a11y, pwa }: NavbarProps) {
     { href: '#accueil', label: t.accueil },
     { href: '#pieces-pro', label: t.piecesPro },
     { href: '#soko-mungu', label: t.sokoMungu },
+    marketLink,
     { href: '#mungu-ai', label: t.munguAi },
     { href: '#operations', label: t.operations },
     { href: '#solutions', label: t.solutions },
