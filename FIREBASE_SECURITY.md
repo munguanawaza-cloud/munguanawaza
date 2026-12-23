@@ -14,7 +14,7 @@
 5. Confirm the deployed Firebase project and named database before running deployment. The app config currently selects database \`ai-studio-munguanaweza-905bb4ff-52f9-4c65-b5cf-dbafdb709862\`; this is not proof that the Firebase CLI is authenticated to the same production project.
 
 ## Emulator tests
-The behavioral test suite is in \`tests/firestore.rules.test.mjs\` and uses \`@firebase/rules-unit-testing\`. Install that package as a development dependency in a controlled environment, then run the Firestore emulator and execute the Node test file. The emulator must load the configured named database. Example:
+The behavioral test suite is in \`tests/firestore.rules.test.mjs\` and uses \`@firebase/rules-unit-testing\`. The shared GitHub Actions workflow installs the rules test tooling in an isolated temporary directory, starts the Firestore Emulator against demo project ID `demo-mungu-anaweza`, and runs `node --test tests/firestore.rules.test.mjs`. This keeps test-only tooling out of the production application dependency tree. The emulator must load the configured named database. For a local setup, an example is:
 
 \`\`\`sh
 bun add --dev @firebase/rules-unit-testing
@@ -22,3 +22,10 @@ bunx firebase emulators:exec --only firestore --project demo-mungu-anaweza "bun 
 \`\`\`
 
 Do not deploy until the emulator suite passes and the Firebase project/database target is independently confirmed. This PR does not deploy rules.
+
+
+## Expiry behavior and limitation
+- A direct document `get` is allowed only while a published ad has a timestamp `expiresAt > request.time`.
+- Public `list` authorization is based on `status == "published"`. Firestore rules cannot prove that a client-supplied `Timestamp.now()` query bound is later than the server's `request.time`, so the client query must also include `expiresAt > now`.
+- Ad documents are public content and contain no private contact/payment data. A client that deliberately omits the expiry filter can still enumerate older published ads.
+- If expiry must be enforced against every possible client query, add a trusted scheduled backend that transitions expired ads to `status == "expired"`. That backend is not part of this PR and must be tested/deployed separately.
