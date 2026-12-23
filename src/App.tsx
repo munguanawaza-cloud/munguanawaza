@@ -6,6 +6,7 @@ import { EngineeringSection } from './components/EngineeringSection';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Footer } from './components/Footer';
 import { HeroSection } from './components/HeroSection';
+import { LocalMarketSection } from './components/LocalMarketSection';
 import { MuansOperationsSection } from './components/MuansOperationsSection';
 import { MunguAISection } from './components/MunguAISection';
 import { Navbar } from './components/Navbar';
@@ -114,6 +115,7 @@ export default function App() {
           isRtl={isRtl}
           onExpressInterest={() => scrollToContactWithPlan('soko-mungu')}
         />
+        <LocalMarketSection lang={lang} isRtl={isRtl} />
         <MunguAISection
           t={t.munguAi}
           whatsappGreeting={t.hero.whatsappGreeting}
