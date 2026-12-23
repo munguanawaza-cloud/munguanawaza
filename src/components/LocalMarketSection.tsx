@@ -129,7 +129,7 @@ export function LocalMarketSection({ lang, isRtl }: { lang: Language; isRtl: boo
       const listingsQuery = query(
         collection(db, 'ads'),
         where('status', '==', 'published'),
-        where('expiresAt', '>', Timestamp.now()),
+        where('expiresAt', '>', Timestamp.fromMillis(Date.now() + 60_000)),
         where('location.city', '==', 'Kolwezi'),
         limit(60)
       );
