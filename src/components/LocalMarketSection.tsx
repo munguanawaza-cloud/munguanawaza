@@ -122,32 +122,44 @@ export function LocalMarketSection({ lang, isRtl }: { lang: Language; isRtl: boo
   const [selected, setSelected] = useState<Listing | null>(null);
 
   useEffect(() => {
-    const listingsQuery = query(
-      collection(db, 'ads'),
-      where('status', '==', 'published'),
-      where('expiresAt', '>', Timestamp.now()),
-      where('location.city', '==', 'Kolwezi'),
-      limit(60)
-    );
+    let unsubscribe = () => {};
 
-    const unsubscribe = onSnapshot(
-      listingsQuery,
-      (snapshot) => {
-        const next = snapshot.docs
-          .map((item) => parseListing(item.id, item.data()))
-          .filter((item): item is Listing => item !== null)
-          .sort((a, b) => (b.updatedAt?.getTime() ?? 0) - (a.updatedAt?.getTime() ?? 0));
-        setListings(next);
-        setLoadError(false);
-        setLoading(false);
-      },
-      () => {
-        setLoadError(true);
-        setLoading(false);
-      }
-    );
+    const subscribeToCurrentListings = () => {
+      unsubscribe();
+      const listingsQuery = query(
+        collection(db, 'ads'),
+        where('status', '==', 'published'),
+        where('expiresAt', '>', Timestamp.now()),
+        where('location.city', '==', 'Kolwezi'),
+        limit(60)
+      );
 
-    return () => unsubscribe();
+      unsubscribe = onSnapshot(
+        listingsQuery,
+        (snapshot) => {
+          const next = snapshot.docs
+            .map((item) => parseListing(item.id, item.data()))
+            .filter((item): item is Listing => item !== null)
+            .sort((a, b) => (b.updatedAt?.getTime() ?? 0) - (a.updatedAt?.getTime() ?? 0));
+          setListings(next);
+          setLoadError(false);
+          setLoading(false);
+        },
+        () => {
+          setLoadError(true);
+          setLoading(false);
+        }
+      );
+    };
+
+    subscribeToCurrentListings();
+    // Re-evaluate expiresAt so an ad disappears even if its document is unchanged.
+    const refreshTimer = window.setInterval(subscribeToCurrentListings, 60_000);
+
+    return () => {
+      window.clearInterval(refreshTimer);
+      unsubscribe();
+    };
   }, []);
 
   useEffect(() => {
