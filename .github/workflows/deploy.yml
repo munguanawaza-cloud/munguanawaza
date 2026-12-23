@@ -41,17 +41,23 @@ jobs:
       - name: TypeScript validation
         run: bun run lint
 
+      - name: Build application
+        run: bun run build
+
       - name: Run Firestore Emulator security tests (PR #6 only)
         env:
           PR_NUMBER: ${{ github.event.pull_request.number || '' }}
         run: |
           set -euo pipefail
           if [[ "${PR_NUMBER}" == "6" ]]; then
-            npm install --no-save --package-lock=false @firebase/rules-unit-testing firebase-tools
-            npx firebase emulators:exec --project demo-mungu-anaweza --only firestore "node --test tests/firestore.rules.test.mjs"
+            mkdir -p /tmp/mungu-rules-test
+            cd /tmp/mungu-rules-test
+            npm init -y
+            npm install --no-save --package-lock=false --legacy-peer-deps @firebase/rules-unit-testing firebase-tools
+            cd "${GITHUB_WORKSPACE}"
+            mkdir -p node_modules/@firebase
+            ln -sfn /tmp/mungu-rules-test/node_modules/@firebase/rules-unit-testing node_modules/@firebase/rules-unit-testing
+            /tmp/mungu-rules-test/node_modules/.bin/firebase emulators:exec --project demo-mungu-anaweza --only firestore "node --test tests/firestore.rules.test.mjs"
           else
             echo "Firestore rules emulator suite is scoped to PR #6."
           fi
-
-      - name: Build application
-        run: bun run build
