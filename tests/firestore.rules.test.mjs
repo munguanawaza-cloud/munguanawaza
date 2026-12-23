@@ -87,6 +87,7 @@ test('public market query can list only published, unexpired ads', async () => {
     collection(db, 'ads'),
     where('status', '==', 'published'),
     where('expiresAt', '>', Timestamp.now()),
+    where('location.city', '==', 'Kolwezi'),
     limit(60)
   );
   const snapshot = await assertSucceeds(getDocs(publicAds));
