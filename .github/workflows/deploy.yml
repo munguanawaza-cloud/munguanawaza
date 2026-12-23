@@ -53,7 +53,7 @@ jobs:
             mkdir -p /tmp/mungu-rules-test
             cd /tmp/mungu-rules-test
             npm init -y
-            npm install --no-save --package-lock=false --legacy-peer-deps @firebase/rules-unit-testing firebase-tools
+            npm install --no-save --package-lock=false --legacy-peer-deps @firebase/rules-unit-testing firebase-tools firebase
             cd "${GITHUB_WORKSPACE}"
             mkdir -p node_modules/@firebase
             ln -sfn /tmp/mungu-rules-test/node_modules/@firebase/rules-unit-testing node_modules/@firebase/rules-unit-testing
