@@ -126,6 +126,7 @@ export function LocalMarketSection({ lang, isRtl }: { lang: Language; isRtl: boo
       collection(db, 'ads'),
       where('status', '==', 'published'),
       where('expiresAt', '>', Timestamp.now()),
+      where('location.city', '==', 'Kolwezi'),
       limit(60)
     );
 
