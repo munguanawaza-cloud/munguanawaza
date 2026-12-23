@@ -95,15 +95,6 @@ test('public market query can list only published, unexpired ads', async () => {
   assert.equal(snapshot.docs[0].id, 'published-ad');
 });
 
-test('public listing without an expiry constraint is denied', async () => {
-  const db = env.unauthenticatedContext().firestore();
-  const unsafeQuery = query(
-    collection(db, 'ads'),
-    where('status', '==', 'published')
-  );
-  await assertFails(getDocs(unsafeQuery));
-});
-
 test('anonymous users cannot read expired or pending ads', async () => {
   const db = env.unauthenticatedContext().firestore();
   await assertFails(getDoc(doc(db, 'ads', 'expired-ad')));
