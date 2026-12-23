@@ -14,9 +14,6 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
       - name: Install Bun CLI
         run: npm install --global bun
       - name: Install locked dependencies
