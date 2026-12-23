@@ -106,7 +106,7 @@ service cloud.firestore {
         && (isAdmin() || (existing().status != 'completed' && existing().status != 'cancelled'
           && ((existing().status == 'pending' && incoming().status == 'accepted' && incoming().acceptedByUid == request.auth.uid && isValidId(incoming().acceptedByUid) && incoming().acceptedByName.size() >= 1 && incoming().diff(existing()).affectedKeys().hasOnly(['status','acceptedByUid','acceptedByName','updatedAt']))
           || (existing().status == 'accepted' && (existing().acceptedByUid == request.auth.uid || existing().creatorUid == request.auth.uid) && incoming().status == 'completed' && incoming().diff(existing()).affectedKeys().hasOnly(['status','updatedAt']))
-          || (existing().status == 'pending' && existing().creatorUid == request.auth.uid && incoming().status == 'cancelled' && incoming().diff(existing()).affectedKeys().hasOnly(['status','updatedAt']))));
+          || (existing().status == 'pending' && existing().creatorUid == request.auth.uid && incoming().status == 'cancelled' && incoming().diff(existing()).affectedKeys().hasOnly(['status','updatedAt'])))));
       allow delete: if isAdmin() && isValidId(orderId);
     }
     match /ads/{adId} {
