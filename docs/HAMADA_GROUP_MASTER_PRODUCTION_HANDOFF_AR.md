@@ -49,7 +49,7 @@ https://github.com/munguanawaza-cloud/munguanawaza/pull/10
 https://github.com/munguanawaza-cloud/kasa-nova-/blob/main/docs/PRODUCTION_HANDOFF_AR.md
 - PR #11 للعمليات اليومية والرواتب وPR #12 لتوافق SQLCipher/16KB مفتوحان Draft وغير مدمجين.
 - تم تصحيح اسم صورة محاكي Android 15 16KB من google_apis_16k غير الصحيح إلى google_apis_ps16k الصحيح على الفرعين.
-- CI الجديد بعد التصحيح: PR #11 run 51410296796 كان pending، PR #12 run 51410302702 كان queued وقت إنشاء السجل؛ تحقق من الحالة النهائية قبل اعتماد build.
+- CI الجديد بعد التصحيح: PR #11 run 51410296796 على head `21537bd2f486e0a4885ef135fd3d5de24d6d5c51` وPR #12 run 51410302702 على head `19cdde1d19c77cdd42a31563374e9b1d4f2c090b` كانا in_progress عند آخر تحقق، وكلاهما وصل إلى خطوة Unit Tests/Lint/Debug APK. حزمة المحاكي الصحيحة هي `system-images;android-35;google_apis_ps16k;x86_64`.
 - Run #51406201049: مهمة Debug build/test نجحت، لكن emulator setup فشل بسبب اسم package غير موجود؛ لم يثبت تثبيت APK أو إطلاقه.
 - لا توجد نسخة Release موقعة مثبتة، ولا اختبار جهاز realme 11 5G ناجح موثق.
 - Firebase connection أكد المالك صحته؛ اختبارات Auth/App Check/Firestore/offline sync منفصلة ومطلوبة.
