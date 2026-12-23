@@ -14,11 +14,23 @@ permissions:
 
 jobs:
   build:
-    name: Install dependencies and build
+    name: Install dependencies, validate, test rules and build
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
+      - name: Fetch source using Git (no external Actions)
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number || '' }}
+        run: |
+          set -euo pipefail
+          git init .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          if [[ -n "${PR_NUMBER}" ]]; then
+            git fetch --depth=1 origin "refs/pull/${PR_NUMBER}/merge"
+          else
+            git fetch --depth=1 origin "${GITHUB_REF}"
+          fi
+          git checkout --detach FETCH_HEAD
 
       - name: Install Bun CLI
         run: npm install --global bun
@@ -29,19 +41,17 @@ jobs:
       - name: TypeScript validation
         run: bun run lint
 
-      - name: Install isolated Firestore rules test tooling (security PR only)
-        if: github.event_name == 'pull_request' && github.event.pull_request.number == 6
-        run: npm install --no-save --package-lock=false @firebase/rules-unit-testing firebase-tools
-
-      - name: Run Firestore Emulator security tests (security PR only)
-        if: github.event_name == 'pull_request' && github.event.pull_request.number == 6
-        run: npx firebase emulators:exec --project demo-mungu-anaweza --only firestore "node --test tests/firestore.rules.test.mjs"
+      - name: Run Firestore Emulator security tests (PR #6 only)
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number || '' }}
+        run: |
+          set -euo pipefail
+          if [[ "${PR_NUMBER}" == "6" ]]; then
+            npm install --no-save --package-lock=false @firebase/rules-unit-testing firebase-tools
+            npx firebase emulators:exec --project demo-mungu-anaweza --only firestore "node --test tests/firestore.rules.test.mjs"
+          else
+            echo "Firestore rules emulator suite is scoped to PR #6."
+          fi
 
       - name: Build application
         run: bun run build
-
-      - name: Upload production build
-        uses: actions/upload-artifact@v4
-        with:
-          name: mungunaweza-dist
-          path: dist/
