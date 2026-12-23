@@ -1,0 +1,16 @@
+name: GitHub Actions Startup Probe
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Confirm hosted runner startup
+        run: echo "GitHub Actions runner started successfully."
