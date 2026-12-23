@@ -111,13 +111,16 @@ service cloud.firestore {
     }
     match /ads/{adId} {
       // Public docs are whole-document reads. Never place contact or payment secrets here.
-      // Public document reads and list results both enforce server-time expiry.
-      // Public list queries must constrain status == published and expiresAt > request.time.
+      // Direct document reads enforce expiry against server time.
+      // Firestore Rules cannot prove a dynamic request.time bound for list queries;
+      // public list results are therefore limited to published docs, and the client
+      // query also applies an expiresAt cutoff. Public ad documents must contain no
+      // private contact, payment, or exact-address data.
       allow get: if isAdsAdmin()
         || (existing().status == 'published' && existing().expiresAt is timestamp && existing().expiresAt > request.time)
         || (isEmailVerified() && existing().userId == request.auth.uid);
       allow list: if isAdsAdmin()
-        || (existing().status == 'published' && existing().expiresAt is timestamp && existing().expiresAt > request.time)
+        || existing().status == 'published'
         || (isEmailVerified() && existing().userId == request.auth.uid);
       allow create: if isEmailVerified() && isValidAd(incoming(), adId) && incoming().userId == request.auth.uid
         && incoming().status in ['draft','pending'] && incoming().createdAt == request.time && incoming().updatedAt == request.time
