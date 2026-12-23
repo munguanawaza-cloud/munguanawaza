@@ -1,0 +1,40 @@
+name: MUNGU API Runtime Smoke
+on:
+  push:
+    branches: ["feat/mungu-api-health-smoke"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  api-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Bun
+        run: npm install --global bun
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+      - name: Start actual server.ts runtime
+        run: |
+          set -euo pipefail
+          bun run dev >/tmp/mungu-api.log 2>&1 &
+          echo $! > /tmp/mungu-api.pid
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3000/api/health; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:3000/api/health | tee /tmp/mungu-health.json
+          grep -q '"ok":true' /tmp/mungu-health.json
+          curl -fsS 'http://127.0.0.1:3000/api/meta-tags?lang=fr&path=%2Fkolwezi' | tee /tmp/mungu-meta.json
+          grep -q '"canonicalUrl":"https://munguanaweza.com/kolwezi"' /tmp/mungu-meta.json
+      - name: Runtime diagnostics
+        if: always()
+        run: |
+          if [ -f /tmp/mungu-api.pid ]; then kill "$(cat /tmp/mungu-api.pid)" 2>/dev/null || true; fi
+          tail -n 100 /tmp/mungu-api.log 2>/dev/null || true
