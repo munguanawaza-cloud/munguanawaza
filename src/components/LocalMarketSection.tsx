@@ -153,7 +153,7 @@ export function LocalMarketSection({ lang, isRtl }: { lang: Language; isRtl: boo
     };
 
     subscribeToCurrentListings();
-    // Re-evaluate expiresAt so an ad disappears even if its document is unchanged.
+    // Re-evaluate the time-bounded query every minute; expiry must not depend on a document write.
     const refreshTimer = window.setInterval(subscribeToCurrentListings, 60_000);
 
     return () => {
