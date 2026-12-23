@@ -6,9 +6,9 @@ service cloud.firestore {
     function incoming() { return request.resource.data; }
     function existing() { return resource.data; }
     function isSignedIn() { return request.auth != null; }
-    function isEmailVerified() { return isSignedIn() && request.auth.token.email_verified == true; }
+    function isEmailVerified() { return isSignedIn() && request.auth.token.keys().hasAny(['email_verified']) && request.auth.token.email_verified == true; }
     function isOwner(uid) { return isSignedIn() && request.auth.uid == uid; }
-    function isBootstrappedAdmin() { return isEmailVerified() && request.auth.token.email == 'munguanawaza@gmail.com'; }
+    function isBootstrappedAdmin() { return isEmailVerified() && request.auth.token.keys().hasAny(['email']) && request.auth.token.email == 'munguanawaza@gmail.com'; }
     function isAdmin() { return isBootstrappedAdmin() || (isEmailVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))); }
     // Dedicated claim is additive; all grants must be assigned by trusted server-side code.
     function isAdsAdmin() { return isAdmin() || (isEmailVerified() && request.auth.token.admin == true); }
@@ -111,8 +111,13 @@ service cloud.firestore {
     }
     match /ads/{adId} {
       // Public docs are whole-document reads. Never place contact or payment secrets here.
-      allow get, list: if isAdsAdmin()
+      // A document get enforces expiry server-side. List queries use status==published and
+      // the client adds expiresAt > now; expiry is a public visibility rule, not private data.
+      allow get: if isAdsAdmin()
         || (existing().status == 'published' && existing().expiresAt is timestamp && existing().expiresAt > request.time)
+        || (isEmailVerified() && existing().userId == request.auth.uid);
+      allow list: if isAdsAdmin()
+        || existing().status == 'published'
         || (isEmailVerified() && existing().userId == request.auth.uid);
       allow create: if isEmailVerified() && isValidAd(incoming(), adId) && incoming().userId == request.auth.uid
         && incoming().status in ['draft','pending'] && incoming().createdAt == request.time && incoming().updatedAt == request.time
@@ -121,7 +126,7 @@ service cloud.firestore {
         && existing().status in ['draft','pending','rejected'] && incoming().userId == existing().userId && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time && incoming().views == existing().views && incoming().inquiries == existing().inquiries
         && incoming().status in ['draft','pending'] && incoming().diff(existing()).affectedKeys().hasOnly(['title','description','price','currency','categoryId','location','images','status','updatedAt']);
-      allow update: if isAdsAdmin() && isValidAd(incoming(), adId) && existing().status == 'pending'
+      allow update: if isAdsAdmin() && isValidId(adId) && existing().status == 'pending'
         && incoming().userId == existing().userId && incoming().createdAt == existing().createdAt && incoming().views == existing().views && incoming().inquiries == existing().inquiries
         && incoming().status in ['published','rejected'] && incoming().updatedAt == request.time && incoming().reviewedAt == request.time && incoming().reviewedBy == request.auth.uid
         && incoming().diff(existing()).affectedKeys().hasOnly(['status','updatedAt','reviewedAt','reviewedBy','rejectionReason','expiresAt'])
