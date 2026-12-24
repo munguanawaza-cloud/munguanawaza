@@ -21,10 +21,10 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'MUNGU ANA WEZA — Solutions SaaS & Intelligence',
+          name: 'MUNGU ANA WEZA — Global SaaS, AI & Digital Solutions',
           short_name: 'MUNGU WEZA',
           description:
-            'Infrastructure intelligente de gestion, PIECES PRO / NOVA OS, SOKO MUNGU et MUNGU AI.',
+            'Global SaaS, enterprise software, AI and digital transformation ecosystem: PIECES PRO / NOVA OS, SOKO MUNGU, MUNGU AI and custom engineering.',
           theme_color: '#0A0A0A',
           background_color: '#0A0A0A',
           display: 'standalone',
