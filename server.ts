@@ -389,7 +389,7 @@ async function startServer() {
   ${subtitleSvg}
   <line x1="80" y1="534" x2="1120" y2="534" stroke="#D4AF37" stroke-opacity="0.25" stroke-width="1" />
   <text x="80" y="568" fill="#D4AF37" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="600">https://munguanaweza.com</text>
-  <text x="1120" y="568" fill="#A1A1AA" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16" text-anchor="end">PIECES PRO · SOKO MUNGU · MUNGU AI · MUANS GO</text>
+  <text x="1120" y="568" fill="#A1A1AA" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16" text-anchor="end">PIECES PRO · SOKO MUNGU · MUNGU AI</text>
 </svg>`;
 
     res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
