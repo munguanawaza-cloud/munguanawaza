@@ -772,8 +772,8 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         'Commencez par un essai gratuit de 7 jours sur PIECES PRO / NOVA OS, puis évoluez selon votre volume d’opérations et vos besoins d’équipe.',
       currencyNoteTitle: 'Paiements Internationaux & Locaux avec confirmation flexible',
       currencyNoteBody:
-        'Les tarifs ci-dessous sont exprimés en USD. Le règlement est flexible : Mobile Money (M-Pesa, Airtel Money, Orange Money) et Virement Bancaire (local ou international) avec facturation pro-forma et confirmation adaptée.',
-      paymentMethodsBadge: 'M-Pesa · Airtel Money · Orange Money · Virement Bancaire',
+        'Les tarifs sont référencés en USD et encaissés en CDF via les canaux Mobile Money vérifiés (M-Pesa, Airtel Money, Orange Money). Airtel Money Virtual Mastercard est planifiée et ne sera annoncée comme disponible qu’après vérification de son intégration.',
+      paymentMethodsBadge: 'M-Pesa · Airtel Money · Orange Money · Virtual Mastercard (prévue)',
       selectPlanBtn: 'Choisir cette formule',
       recommendedTag: 'Recommandé',
       plans: [
@@ -846,7 +846,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         {
           step: '03.',
           title: 'Activation & onboarding',
-          detail: 'Après confirmation rapide de votre preuve ou virement, votre espace cloud est activé.',
+          detail: 'Après confirmation rapide de votre paiement Mobile Money, votre espace cloud est activé.',
         },
       ],
     },
@@ -1498,7 +1498,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
           iconKey: 'receipt',
           title: 'Verifiable Billing & Pro-Forma',
           description:
-            'Clear USD reference pricing, official pro-forma invoicing, and auditable payment confirmation across Mobile Money and bank transfers.',
+            'USD reference pricing, CDF collection, official pro-forma invoicing, and auditable confirmation through verified Mobile Money channels. Airtel Money Virtual Mastercard remains planned until integration is verified.',
         },
         {
           index: '04.',
@@ -2091,7 +2091,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         {
           step: '03.',
           title: 'تأكيد مرن وتفعيل فوري',
-          detail: 'بمجرد تأكيد عملية الدفع أو التحويل، يتم تفعيل بيئتك السحابية مباشرة.',
+          detail: 'بمجرد تأكيد الدفع عبر خدمات Mobile Money المعتمدة، يتم تفعيل بيئتك السحابية مباشرة.',
         },
       ],
     },
