@@ -57,7 +57,7 @@ const CONCIERGE_SYSTEM_PROMPT = [
   '- Standard: $15 / month.',
   '- Pro: $35 / month.',
   '- Enterprise: $150+ / month (custom multi-branch & enterprise architecture).',
-  'Accepted International & Local Payments: M-Pesa, Airtel Money, Orange Money, and Bank Transfer (local or international), with flexible confirmation and pro-forma invoicing.',
+  'Payment status: M-Pesa, Airtel Money and Orange Money are the intended local channels; Airtel Money Virtual Mastercard is planned and must not be advertised as active until integration is verified. Prices are referenced in USD; collection is in CDF.',
   'Qualification & Conversion: Ask brief qualifying questions when helpful (business type, number of branches/users, desired modules) and guide visitors ready to start a 7-day trial or subscribe to use the quote form or contact WhatsApp (+243 891 733 969).',
   'Keep responses crisp, executive-grade, accurate, and concise.',
 ].join(' ');
@@ -101,7 +101,7 @@ function buildStandbyReply(lang: LangCode, userMessage: string): string {
       return "Vous pouvez démarrer un essai gratuit de 7 jours sur PIECES PRO / NOVA OS pour tester la gestion de stock, le POS et le suivi multi-devises des échéances. Combien de points de vente gérez-vous ? Finalisez votre activation sur WhatsApp au +243 891 733 969.";
     }
     if (asksPricingOrPayment) {
-      return "Nos formules SaaS sont : Essai gratuit 7 jours (0 $), Standard (15 $/mois), Pro (35 $/mois) et Enterprise (150 $+/mois). Nous acceptons M-Pesa, Airtel Money, Orange Money et le virement bancaire avec confirmation flexible. Quelle formule correspond à votre équipe ? Contact WhatsApp : +243 891 733 969.";
+      return "Nos formules SaaS sont : Essai gratuit 7 jours (0 $), Standard (15 $/mois), Pro (35 $/mois) et Enterprise (150 $+/mois). Nous acceptons M-Pesa, Airtel Money, Orange Money et confirmation par mobile money. Quelle formule correspond à votre équipe ? Contact WhatsApp : +243 891 733 969.";
     }
     return "Bienvenue chez MUNGU ANA WEZA. Nous développons PIECES PRO / NOVA OS (gestion, POS et recouvrement multi-devises), SOKO MUNGU (plateforme commerciale à venir), MUNGU AI et des plateformes Web/Mobile & ERP/CRM sur mesure. Quel projet souhaitez-vous lancer ? WhatsApp direct : +243 891 733 969.";
   }
@@ -111,7 +111,7 @@ function buildStandbyReply(lang: LangCode, userMessage: string): string {
       return "يمكنك بدء التجربة المجانية لمدة 7 أيام لنظام PIECES PRO / NOVA OS لاختبار إدارة المخزون ونقاط البيع (POS) والأقساط متعددة العملات. كم عدد الفروع أو المستخدمين لديك؟ يمكنك التفعيل مباشرة عبر واتساب: ‎+243 891 733 969.";
     }
     if (asksPricingOrPayment) {
-      return "باقاتنا العالمية هي: تجربة مجانية 7 أيام (0$)، Standard (15$/شهرياً)، Pro (35$/شهرياً)، وEnterprise (ابتداءً من 150$/شهرياً). ندعم الدفع عبر M-Pesa وAirtel Money وOrange Money والتحويل البنكي بمرونة تامة. تواصل لإتمام الطلب عبر واتساب: ‎+243 891 733 969.";
+      return "باقاتنا العالمية هي: تجربة مجانية 7 أيام (0$)، Standard (15$/شهرياً)، Pro (35$/شهرياً)، وEnterprise (ابتداءً من 150$/شهرياً). ندعم الدفع عبر M-Pesa وAirtel Money وOrange Money والتأكيد عبر خدمات الدفع عبر الهاتف. تواصل لإتمام الطلب عبر واتساب: ‎+243 891 733 969.";
     }
     return "مرحباً بك في MUNGU ANA WEZA. نقدم نظام PIECES PRO / NOVA OS السحابي، ورؤية منصة SOKO MUNGU القادمة، ومحرك التحليلات MUNGU AI، إضافة إلى هندسة منصات الويب والتطبيقات وأنظمة ERP/CRM المخصصة. ما النشاط الذي تود تطويره؟ تواصل معنا على واتساب: ‎+243 891 733 969.";
   }
@@ -120,7 +120,7 @@ function buildStandbyReply(lang: LangCode, userMessage: string): string {
     return "You can start a 7-day free trial of PIECES PRO / NOVA OS to evaluate cloud inventory, POS, and multi-currency installment tracking. How many locations or team members does your business operate? Activate directly on WhatsApp at +243 891 733 969.";
   }
   if (asksPricingOrPayment) {
-    return "Our global plans are Free Trial (7 Days, $0), Standard ($15/mo), Pro ($35/mo), and Enterprise ($150+/mo). We support M-Pesa, Airtel Money, Orange Money, and Bank Transfer with flexible confirmation. Which tier fits your workflow? Reach us on WhatsApp at +243 891 733 969.";
+    return "Our global plans are Free Trial (7 Days, $0), Standard ($15/mo), Pro ($35/mo), and Enterprise ($150+/mo). We support M-Pesa, Airtel Money, Orange Money, and local mobile-money confirmation. Which tier fits your workflow? Reach us on WhatsApp at +243 891 733 969.";
   }
   return "Welcome to MUNGU ANA WEZA. Our ecosystem spans PIECES PRO / NOVA OS (cloud inventory, POS, and multi-currency collections), SOKO MUNGU (upcoming smart trade platform), MUNGU AI analytics, and custom Web/Mobile & ERP/CRM engineering. Which capability are you exploring? Contact WhatsApp: +243 891 733 969.";
 }
@@ -491,7 +491,13 @@ async function startServer() {
     try {
       await persistQuote(record);
     } catch (err) {
-      console.error('Failed to persist quote to disk:', err);
+      console.error('Failed to persist quote:', err);
+      res.status(503).json({
+        ok: false,
+        error: 'QUOTE_PERSISTENCE_FAILED',
+        message: 'The request could not be durably recorded. Please retry later or contact support.',
+      });
+      return;
     }
 
     res.status(201).json({
