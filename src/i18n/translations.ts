@@ -772,8 +772,8 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         'Commencez par un essai gratuit de 7 jours sur PIECES PRO / NOVA OS, puis évoluez selon votre volume d’opérations et vos besoins d’équipe.',
       currencyNoteTitle: 'Paiements Internationaux & Locaux avec confirmation flexible',
       currencyNoteBody:
-        'Les tarifs sont référencés en USD et encaissés en CDF via les canaux Mobile Money vérifiés (M-Pesa, Airtel Money, Orange Money). Airtel Money Virtual Mastercard est planifiée et ne sera annoncée comme disponible qu’après vérification de son intégration.',
-      paymentMethodsBadge: 'M-Pesa · Airtel Money · Orange Money · Virtual Mastercard (prévue)',
+        'Les tarifs sont référencés en USD et encaissés en CDF. Les canaux locaux visés sont M-Pesa, Airtel Money et Orange Money ; leur disponibilité et leurs modalités doivent être confirmées avant tout paiement. Airtel Money Virtual Mastercard reste planifiée et n’est pas annoncée comme disponible.',
+      paymentMethodsBadge: 'Canaux locaux à confirmer : M-Pesa · Airtel Money · Orange Money · Mastercard virtuelle (prévue)',
       selectPlanBtn: 'Choisir cette formule',
       recommendedTag: 'Recommandé',
       plans: [
@@ -841,12 +841,12 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         {
           step: '02.',
           title: 'Règlement Mobile Money ou Bancaire',
-          detail: 'Payez via M-Pesa, Airtel Money, Orange Money ou paiement mobile local selon votre devise.',
+          detail: 'Contactez notre équipe pour confirmer le canal Mobile Money actuellement disponible et les modalités de règlement en CDF.',
         },
         {
           step: '03.',
           title: 'Activation & onboarding',
-          detail: 'Après confirmation rapide de votre paiement Mobile Money, votre espace cloud est activé.',
+          detail: 'Après confirmation du paiement par le canal convenu, votre espace cloud peut être activé.',
         },
       ],
     },
@@ -1395,8 +1395,8 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         'Start with a 7-day free trial of PIECES PRO / NOVA OS and upgrade seamlessly as your branches and team expand.',
       currencyNoteTitle: 'International & Local Payments with Flexible Confirmation',
       currencyNoteBody:
-        'All plans are priced in USD. Payment is flexible across M-Pesa, Airtel Money, Orange Money, and Airtel Money Virtual Mastercard (planned; activation subject to integration) with pro-forma invoicing and guided activation.',
-      paymentMethodsBadge: 'M-Pesa · Airtel Money · Orange Money · Airtel Money Virtual Mastercard (planned)',
+        'All plans are referenced in USD and collected in CDF. Target local channels are M-Pesa, Airtel Money, and Orange Money; availability and settlement instructions must be confirmed before payment. Airtel Money Virtual Mastercard remains planned and is not presented as active.',
+      paymentMethodsBadge: 'Local channels to confirm: M-Pesa · Airtel Money · Orange Money · Virtual Mastercard (planned)',
       selectPlanBtn: 'Select Plan',
       recommendedTag: 'Most Popular',
       plans: [
@@ -1464,7 +1464,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         {
           step: '02.',
           title: 'Choose payment channel',
-          detail: 'Settle via M-Pesa, Airtel Money, Orange Money, or Airtel Money Virtual Mastercard (planned).',
+          detail: 'Contact our team to confirm the currently available local payment channel and settlement instructions in CDF.',
         },
         {
           step: '03.',
@@ -2017,8 +2017,8 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         'ابدأ بتجربة مجانية لمدة 7 أيام على PIECES PRO / NOVA OS، واختر الباقة الملائمة لحجم فريقك ونقاط البيع لديك.',
       currencyNoteTitle: 'دعم الدفع الدولي والمحلي بآلية تأكيد مرنة',
       currencyNoteBody:
-        'الباقات مسعّرة بالدولار الأمريكي (USD)، مع دعم كامل لوسائل الدفع المعتمدة: M-Pesa وAirtel Money وOrange Money والدفع المحلي عبر الهاتف، وفق آلية تأكيد مرنة وإصدار فواتير منظمة.',
-      paymentMethodsBadge: 'M-Pesa · Airtel Money · Orange Money · الدفع المحلي عبر الهاتف',
+        'الأسعار مرجعية بالدولار الأمريكي (USD) والتحصيل بالفرنك الكونغولي (CDF). قنوات الدفع المحلية المستهدفة هي M-Pesa وAirtel Money وOrange Money، ويجب تأكيد توفر كل قناة وتعليمات السداد قبل الدفع. بطاقة Airtel Money Virtual Mastercard ما زالت مخططة وليست متاحة بعد.',
+      paymentMethodsBadge: 'قنوات محلية يلزم تأكيدها: M-Pesa · Airtel Money · Orange Money',
       selectPlanBtn: 'اختر هذه الباقة',
       recommendedTag: 'الأكثر اختياراً',
       plans: [
@@ -2086,12 +2086,12 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         {
           step: '02.',
           title: 'السداد عبر القناة المناسبة لك',
-          detail: 'اختر الدفع عبر M-Pesa أو Airtel Money أو Orange Money أو الدفع المحلي عبر الهاتف.',
+          detail: 'تواصل مع الفريق لتأكيد قناة الدفع المحلية المتاحة حالياً وتعليمات التحصيل بالفرنك الكونغولي.',
         },
         {
           step: '03.',
           title: 'تأكيد مرن وتفعيل فوري',
-          detail: 'بمجرد تأكيد الدفع عبر خدمات Mobile Money المعتمدة، يتم تفعيل بيئتك السحابية مباشرة.',
+          detail: 'بعد تأكيد الدفع عبر القناة المتفق عليها، يمكن تفعيل بيئتك السحابية.',
         },
       ],
     },
