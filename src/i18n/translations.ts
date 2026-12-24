@@ -350,6 +350,7 @@ export interface TranslationContent {
       validationEmptyError: string;
       validationContactError: string;
       validationBriefError: string;
+      persistenceError: string;
       successTitle: string;
       successReferenceLabel: string;
       successMessage: string;
@@ -967,6 +968,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         validationEmptyError: 'Veuillez renseigner votre nom, votre contact et votre besoin.',
         validationContactError: 'Veuillez saisir un numéro de téléphone ou un e-mail valide.',
         validationBriefError: 'Veuillez décrire votre demande en quelques mots (min. 6 caractères).',
+        persistenceError: 'Votre demande n’a pas été enregistrée. Veuillez réessayer ou envoyer les détails directement via WhatsApp.',
         successTitle: 'Demande enregistrée avec succès',
         successReferenceLabel: 'Référence',
         successMessage:
@@ -1589,6 +1591,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         validationEmptyError: 'Please provide your name, contact info, and request details.',
         validationContactError: 'Please enter a valid phone number or email address.',
         validationBriefError: 'Please write at least 6 characters describing your request.',
+        persistenceError: 'Your request was not saved. Please try again or send the details directly through WhatsApp.',
         successTitle: 'Request submitted successfully',
         successReferenceLabel: 'Reference',
         successMessage:
@@ -2211,6 +2214,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         validationEmptyError: 'يرجى إدخال الاسم ووسيلة التواصل وتفاصيل الطلب.',
         validationContactError: 'يرجى إدخال رقم هاتف أو بريد إلكتروني صحيح.',
         validationBriefError: 'يرجى كتابة 6 أحرف على الأقل لوصف طلبك.',
+        persistenceError: 'لم يتم حفظ طلبك. يرجى المحاولة مجددًا أو إرسال التفاصيل مباشرة عبر واتساب.',
         successTitle: 'تم تسجيل طلبك بنجاح',
         successReferenceLabel: 'رقم المرجع',
         successMessage:
