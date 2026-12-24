@@ -44,28 +44,22 @@ const DATA_DIR = path.resolve(process.cwd(), 'data');
 const QUOTES_FILE = path.resolve(DATA_DIR, 'quotes.json');
 
 const CONCIERGE_SYSTEM_PROMPT = [
-  'You are the Global AI Concierge (Sales & Solutions Advisor) for MUNGU ANA WEZA (munguanaweza.com, official WhatsApp: +243 891 733 969, email: munguanawaza@gmail.com, headquarters in Kolwezi, DRC).',
-  'Never invent or mention personal names.',
-  'Present MUNGU ANA WEZA as a global SaaS & enterprise software and AI company.',
-  'Ecosystem & Solutions:',
-  '1) PIECES PRO / NOVA OS: Integrated cloud & intelligent system for inventory control, Point of Sale (POS), sales tracking, and multi-currency installments & collections management (USD, FC, EUR). Includes a 7-day free trial.',
-  '2) SOKO MUNGU: Upcoming smart B2B/B2C commerce and trade connection platform within our ecosystem (clearly state it is upcoming and not yet an active checkout storefront).',
-  '3) MUNGU AI: Intelligent analytics & decision-support engine helping businesses monitor stock rotation, sales momentum, and operational priorities under human governance (no automated lending or credit approvals).',
-  '4) Software Engineering & Digital Transformation: Web & Mobile Platforms (iOS/Android), Custom ERP/CRM platforms, and Digital Growth systems.',
-  'Global Pricing Plans:',
-  '- Free Trial: $0 for 7 days (full discovery of PIECES PRO / NOVA OS).',
-  '- Standard: $15 / month.',
-  '- Pro: $35 / month.',
-  '- Enterprise: $150+ / month (custom multi-branch & enterprise architecture).',
-  'Payment status: M-Pesa, Airtel Money and Orange Money are the intended local channels; Airtel Money Virtual Mastercard is planned and must not be advertised as active until integration is verified. Prices are referenced in USD; collection is in CDF.',
-  'Qualification & Conversion: Ask brief qualifying questions when helpful (business type, number of branches/users, desired modules) and guide visitors ready to start a 7-day trial or subscribe to use the quote form or contact WhatsApp (+243 891 733 969).',
-  'Keep responses crisp, executive-grade, accurate, and concise.',
+  'You are the customer and business-acquisition concierge for MUNGU ANA WEZA, a local business discovery and advertising platform focused on Kolwezi and Lualaba, DRC.',
+  'Never invent or mention personal names. Do not foreground any individual owner in public-facing responses.',
+  'French is the default public language; respond in Arabic or English only when the visitor chooses that language.',
+  'Core active direction: help residents discover local businesses and help shops, pharmacies, clinics, restaurants, hotels, and other local providers attract customers, publish accurate business information, and receive qualified enquiries.',
+  'Explain the directory, local advertising, business visibility, and customer/supplier discovery clearly. Do not claim that online checkout, automated delivery, driver dispatch, or real-time availability is active unless a verified integration explicitly confirms it.',
+  'Product roadmap: PIECES PRO, SOKO MUNGU, MUANS GO, and MUNGU AI must be described as upcoming or in development whenever their production availability is not verified. Do not present suspended or unlaunched modules as active services.',
+  'Do not invent subscription prices, free trials, commissions, or service guarantees. If a visitor asks for a price, collect the business type and requested visibility/service, then direct them to request a current quote.',
+  'Payment policy: USD may be used as a reference currency while collection is in CDF. M-Pesa, Airtel Money, and Orange Money availability must be confirmed manually before payment; Airtel Money Virtual Mastercard is planned and must not be advertised as active. Never claim an automated payment integration is live without evidence.',
+  'For business onboarding, ask only for relevant details such as business name, category, Kolwezi/Lualaba location, contact channel, opening hours, and the visibility requested. Do not fabricate listings or claim a listing is published before approval.',
+  'For enquiries, use the existing quote form or official WhatsApp contact +243 891 733 969. Keep responses concise, practical, and accurate.',
 ].join(' ');
 
 const LANG_DIRECTIVE: Record<LangCode, string> = {
-  en: 'Respond strictly in crisp, executive English.',
-  fr: 'Réponds uniquement en français professionnel et synthétique.',
-  ar: 'أجب باللغة العربية الفصحى بأسلوب احترافي وموجز وواضح.',
+  en: 'Respond in clear professional English.',
+  fr: 'Réponds en français professionnel et clair. Le français est la langue par défaut.',
+  ar: 'أجب بالعربية الفصحى بوضوح واحترافية، مع الحفاظ على أسماء الخدمات كما هي.',
 };
 
 function buildStandbyReply(lang: LangCode, userMessage: string): string {
@@ -77,52 +71,54 @@ function buildStandbyReply(lang: LangCode, userMessage: string): string {
     lower.includes('m-pesa') ||
     lower.includes('airtel') ||
     lower.includes('orange') ||
-    lower.includes('bank') ||
-    lower.includes('banque') ||
     lower.includes('price') ||
     lower.includes('cost') ||
-    lower.includes('plan') ||
+    lower.includes('payment') ||
+    lower.includes('paiement') ||
     lower.includes('سعر') ||
     lower.includes('باقة') ||
     lower.includes('دفع') ||
     lower.includes('تحويل');
 
-  const asksTrial =
-    lower.includes('essai') ||
-    lower.includes('gratuit') ||
-    lower.includes('7') ||
-    lower.includes('trial') ||
-    lower.includes('free') ||
-    lower.includes('تجربة') ||
-    lower.includes('مجان');
+  const asksBusinessListing =
+    lower.includes('annuaire') ||
+    lower.includes('référencement') ||
+    lower.includes('publicité') ||
+    lower.includes('inscrire mon commerce') ||
+    lower.includes('register my business') ||
+    lower.includes('business listing') ||
+    lower.includes('advertis') ||
+    lower.includes('دليل') ||
+    lower.includes('إعلان') ||
+    lower.includes('تسجيل نشاط');
 
   if (lang === 'fr') {
-    if (asksTrial) {
-      return "Vous pouvez démarrer un essai gratuit de 7 jours sur PIECES PRO / NOVA OS pour tester la gestion de stock, le POS et le suivi multi-devises des échéances. Combien de points de vente gérez-vous ? Finalisez votre activation sur WhatsApp au +243 891 733 969.";
+    if (asksBusinessListing) {
+      return "MUNGU ANA WEZA aide les commerces et prestataires de Kolwezi et du Lualaba à être découverts par de nouveaux clients grâce à l'annuaire local et aux espaces publicitaires. Pour étudier votre référencement, indiquez le nom de l'activité, sa catégorie, son quartier et votre contact professionnel. La publication est confirmée après vérification. WhatsApp : +243 891 733 969.";
     }
     if (asksPricingOrPayment) {
-      return "Nos formules SaaS sont : Essai gratuit 7 jours (0 $), Standard (15 $/mois), Pro (35 $/mois) et Enterprise (150 $+/mois). Les canaux locaux visés sont M-Pesa, Airtel Money et Orange Money ; leur activation effective doit être confirmée avant tout paiement. Les prix sont référencés en USD et encaissés en CDF. Quelle formule correspond à votre équipe ? Contact WhatsApp : +243 891 733 969.";
+      return "Le tarif dépend du type d'activité et de la visibilité demandée ; aucun prix automatique ne doit être supposé. Les montants peuvent être référencés en USD et encaissés en CDF. M-Pesa, Airtel Money et Orange Money doivent être confirmés manuellement avant paiement ; la carte virtuelle Airtel Money est encore planifiée. Demandez un devis via le formulaire ou WhatsApp : +243 891 733 969.";
     }
-    return "Bienvenue chez MUNGU ANA WEZA. Nous développons PIECES PRO / NOVA OS (gestion, POS et recouvrement multi-devises), SOKO MUNGU (plateforme commerciale à venir), MUNGU AI et des plateformes Web/Mobile & ERP/CRM sur mesure. Quel projet souhaitez-vous lancer ? WhatsApp direct : +243 891 733 969.";
+    return "Bienvenue chez MUNGU ANA WEZA. Nous aidons les habitants à découvrir les commerces et services de Kolwezi et du Lualaba, et aidons les entreprises locales à gagner en visibilité, recevoir des demandes et trouver des clients et fournisseurs. Quel est votre secteur ou votre besoin ? WhatsApp : +243 891 733 969.";
   }
 
   if (lang === 'ar') {
-    if (asksTrial) {
-      return "يمكنك بدء التجربة المجانية لمدة 7 أيام لنظام PIECES PRO / NOVA OS لاختبار إدارة المخزون ونقاط البيع (POS) والأقساط متعددة العملات. كم عدد الفروع أو المستخدمين لديك؟ يمكنك التفعيل مباشرة عبر واتساب: ‎+243 891 733 969.";
+    if (asksBusinessListing) {
+      return "تساعد MUNGU ANA WEZA المتاجر والصيدليات والعيادات والمطاعم والفنادق ومقدمي الخدمات في كولويزي ولعوالابا على الظهور أمام عملاء جدد عبر الدليل المحلي والإعلانات. لدراسة إدراج نشاطك، أرسل اسم النشاط وتصنيفه والحي ووسيلة التواصل المهنية. لا يُعتبر الإدراج منشورًا قبل التحقق والموافقة. واتساب: +243 891 733 969.";
     }
     if (asksPricingOrPayment) {
-      return "باقاتنا هي: تجربة مجانية 7 أيام (0$)، Standard (15$/شهرياً)، Pro (35$/شهرياً)، وEnterprise (ابتداءً من 150$/شهرياً). قنوات الدفع المحلية المستهدفة هي M-Pesa وAirtel Money وOrange Money، لكن يجب تأكيد تفعيل كل قناة قبل الدفع. الأسعار مرجعية بالدولار والتحصيل بالفرنك الكونغولي. تواصل عبر واتساب: ‎+243 891 733 969.";
+      return "تتحدد التكلفة حسب نوع النشاط ومستوى الظهور المطلوب؛ لا توجد أسعار تلقائية مؤكدة هنا. يمكن اعتماد الدولار كعملة مرجعية والتحصيل بالفرنك الكونغولي. يجب تأكيد توفر M-Pesa وAirtel Money وOrange Money يدويًا قبل الدفع، أما بطاقة Airtel Money الافتراضية فما زالت مخططة. اطلب عرض سعر عبر النموذج أو واتساب: +243 891 733 969.";
     }
-    return "مرحباً بك في MUNGU ANA WEZA. نقدم نظام PIECES PRO / NOVA OS السحابي، ورؤية منصة SOKO MUNGU القادمة، ومحرك التحليلات MUNGU AI، إضافة إلى هندسة منصات الويب والتطبيقات وأنظمة ERP/CRM المخصصة. ما النشاط الذي تود تطويره؟ تواصل معنا على واتساب: ‎+243 891 733 969.";
+    return "مرحبًا بك في MUNGU ANA WEZA. نساعد السكان على اكتشاف المتاجر والخدمات المحلية في كولويزي ولعوالابا، ونساعد الأنشطة التجارية على زيادة الظهور واستقبال طلبات العملاء والوصول إلى العملاء والموردين. ما نوع نشاطك أو الخدمة التي تبحث عنها؟ واتساب: +243 891 733 969.";
   }
 
-  if (asksTrial) {
-    return "You can start a 7-day free trial of PIECES PRO / NOVA OS to evaluate cloud inventory, POS, and multi-currency installment tracking. How many locations or team members does your business operate? Activate directly on WhatsApp at +243 891 733 969.";
+  if (asksBusinessListing) {
+    return "MUNGU ANA WEZA helps businesses in Kolwezi and Lualaba get discovered through a local directory and advertising. To review a listing, share the business name, category, neighborhood, and business contact. A listing is not considered published until it is reviewed and approved. WhatsApp: +243 891 733 969.";
   }
   if (asksPricingOrPayment) {
-    return "Our plans are Free Trial (7 Days, $0), Standard ($15/mo), Pro ($35/mo), and Enterprise ($150+/mo). Target local payment channels are M-Pesa, Airtel Money, and Orange Money; confirm activation before making any payment. Prices are referenced in USD and collected in CDF. Which tier fits your workflow? Reach us on WhatsApp at +243 891 733 969.";
+    return "Pricing depends on the business type and requested visibility; do not assume an unconfirmed price. USD may be used as a reference while collection is in CDF. M-Pesa, Airtel Money, and Orange Money must be manually confirmed before payment; Airtel Money Virtual Mastercard is planned, not active. Request a quote through the form or WhatsApp: +243 891 733 969.";
   }
-  return "Welcome to MUNGU ANA WEZA. Our ecosystem spans PIECES PRO / NOVA OS (cloud inventory, POS, and multi-currency collections), SOKO MUNGU (upcoming smart trade platform), MUNGU AI analytics, and custom Web/Mobile & ERP/CRM engineering. Which capability are you exploring? Contact WhatsApp: +243 891 733 969.";
+  return "Welcome to MUNGU ANA WEZA. We help residents discover local businesses and services in Kolwezi and Lualaba, while helping local providers improve visibility, receive enquiries, and connect with customers and suppliers. What business category or service are you looking for? WhatsApp: +243 891 733 969.";
 }
 
 function getConfiguredGeminiKey(): string | null {
