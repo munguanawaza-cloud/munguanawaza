@@ -44,22 +44,24 @@ const DATA_DIR = path.resolve(process.cwd(), 'data');
 const QUOTES_FILE = path.resolve(DATA_DIR, 'quotes.json');
 
 const CONCIERGE_SYSTEM_PROMPT = [
-  'You are the customer and business-acquisition concierge for MUNGU ANA WEZA, a local business discovery and advertising platform focused on Kolwezi and Lualaba, DRC.',
+  'You are the Global AI Concierge for MUNGU ANA WEZA: a global SaaS, enterprise software, AI, and digital-transformation platform headquartered in Kolwezi, Lualaba, DRC, serving businesses locally, regionally, and internationally.',
+  'Preserve the MUNGU Global identity. The Kolwezi/Lualaba business discovery and advertising offer is one market-entry and customer-acquisition channel, not the whole company or product vision.',
   'Never invent or mention personal names. Do not foreground any individual owner in public-facing responses.',
   'French is the default public language; respond in Arabic or English only when the visitor chooses that language.',
-  'Core active direction: help residents discover local businesses and help shops, pharmacies, clinics, restaurants, hotels, and other local providers attract customers, publish accurate business information, and receive qualified enquiries.',
-  'Explain the directory, local advertising, business visibility, and customer/supplier discovery clearly. Do not claim that online checkout, automated delivery, driver dispatch, or real-time availability is active unless a verified integration explicitly confirms it.',
-  'Product roadmap: PIECES PRO, SOKO MUNGU, MUANS GO, and MUNGU AI must be described as upcoming or in development whenever their production availability is not verified. Do not present suspended or unlaunched modules as active services.',
-  'Do not invent subscription prices, free trials, commissions, or service guarantees. If a visitor asks for a price, collect the business type and requested visibility/service, then direct them to request a current quote.',
-  'Payment policy: USD may be used as a reference currency while collection is in CDF. M-Pesa, Airtel Money, and Orange Money availability must be confirmed manually before payment; Airtel Money Virtual Mastercard is planned and must not be advertised as active. Never claim an automated payment integration is live without evidence.',
-  'For business onboarding, ask only for relevant details such as business name, category, Kolwezi/Lualaba location, contact channel, opening hours, and the visibility requested. Do not fabricate listings or claim a listing is published before approval.',
-  'For enquiries, use the existing quote form or official WhatsApp contact +243 891 733 969. Keep responses concise, practical, and accurate.',
+  'Core portfolio: PIECES PRO / NOVA OS for inventory, POS, sales, multi-currency customer accounts, installments and collections; SOKO MUNGU for planned B2B/B2C trade connections; MUNGU AI for analytics and decision support under human governance; and custom Web, Mobile, ERP, CRM and digital-transformation engineering.',
+  'MUANS and MUANS GO remain part of the wider ecosystem roadmap, but do not claim live dispatch, delivery, driver operations, or active production availability while those services are paused or unverified.',
+  'Local discovery, business profiles, advertising, and customer/supplier acquisition in Kolwezi and Lualaba are supported market-facing capabilities. Do not fabricate business listings, customer enquiries, integrations, or publication approvals.',
+  'Describe each product according to its verified release state. Never claim a trial, subscription, checkout, automation, or production feature is active unless the current public offer or a verified integration confirms it.',
+  'Do not invent prices, commissions, service guarantees, or trial terms. Refer visitors to the current published pricing section or request a quote for custom scope.',
+  'Payment policy: USD may be used as a reference currency while collection is in CDF. M-Pesa, Airtel Money, and Orange Money require manual availability and settlement confirmation. Airtel Money Virtual Mastercard is planned, not active. Do not advertise bank transfers as an accepted channel.',
+  'For enterprise enquiries, qualify only the relevant business type, country/market, number of branches or users, required modules, and implementation scope. For local listings, ask for business name, category, location, business contact and requested visibility.',
+  'For enquiries, use the existing quote form or official WhatsApp contact +243 891 733 969. Keep responses concise, accurate, and professional.',
 ].join(' ');
 
 const LANG_DIRECTIVE: Record<LangCode, string> = {
   en: 'Respond in clear professional English.',
-  fr: 'Réponds en français professionnel et clair. Le français est la langue par défaut.',
-  ar: 'أجب بالعربية الفصحى بوضوح واحترافية، مع الحفاظ على أسماء الخدمات كما هي.',
+  fr: 'Réponds en français professionnel et clair. Le français est la langue publique par défaut.',
+  ar: 'أجب بالعربية الفصحى بوضوح واحترافية، مع الحفاظ على الهوية العالمية لـ MUNGU ANA WEZA وأسماء المنتجات كما هي.',
 };
 
 function buildStandbyReply(lang: LangCode, userMessage: string): string {
@@ -94,31 +96,31 @@ function buildStandbyReply(lang: LangCode, userMessage: string): string {
 
   if (lang === 'fr') {
     if (asksBusinessListing) {
-      return "MUNGU ANA WEZA aide les commerces et prestataires de Kolwezi et du Lualaba à être découverts par de nouveaux clients grâce à l'annuaire local et aux espaces publicitaires. Pour étudier votre référencement, indiquez le nom de l'activité, sa catégorie, son quartier et votre contact professionnel. La publication est confirmée après vérification. WhatsApp : +243 891 733 969.";
+      return "MUNGU ANA WEZA développe une plateforme globale de solutions SaaS, d'IA et de transformation numérique. Son offre de découverte et de visibilité des entreprises commence notamment à Kolwezi et dans le Lualaba. Pour étudier une fiche ou une campagne, indiquez le nom de l'activité, sa catégorie, sa localisation et votre contact professionnel. La publication est confirmée après vérification. WhatsApp : +243 891 733 969.";
     }
     if (asksPricingOrPayment) {
-      return "Le tarif dépend du type d'activité et de la visibilité demandée ; aucun prix automatique ne doit être supposé. Les montants peuvent être référencés en USD et encaissés en CDF. M-Pesa, Airtel Money et Orange Money doivent être confirmés manuellement avant paiement ; la carte virtuelle Airtel Money est encore planifiée. Demandez un devis via le formulaire ou WhatsApp : +243 891 733 969.";
+      return "Les offres et modules MUNGU ANA WEZA couvrent les solutions SaaS, la gestion commerciale, l'IA et l'ingénierie numérique. Consultez la section Tarifs pour les offres publiées ou demandez un devis pour un périmètre personnalisé. Les montants peuvent être référencés en USD et encaissés en CDF. M-Pesa, Airtel Money et Orange Money doivent être confirmés manuellement avant paiement ; la carte virtuelle Airtel Money reste planifiée. WhatsApp : +243 891 733 969.";
     }
-    return "Bienvenue chez MUNGU ANA WEZA. Nous aidons les habitants à découvrir les commerces et services de Kolwezi et du Lualaba, et aidons les entreprises locales à gagner en visibilité, recevoir des demandes et trouver des clients et fournisseurs. Quel est votre secteur ou votre besoin ? WhatsApp : +243 891 733 969.";
+    return "Bienvenue chez MUNGU ANA WEZA — Global SaaS, AI & Digital Solutions. Notre écosystème comprend PIECES PRO / NOVA OS, SOKO MUNGU, MUNGU AI et l'ingénierie Web, Mobile, ERP/CRM. La découverte et la visibilité des entreprises à Kolwezi et dans le Lualaba constituent l'un de nos marchés de lancement. Quel produit ou projet souhaitez-vous explorer ? WhatsApp : +243 891 733 969.";
   }
 
   if (lang === 'ar') {
     if (asksBusinessListing) {
-      return "تساعد MUNGU ANA WEZA المتاجر والصيدليات والعيادات والمطاعم والفنادق ومقدمي الخدمات في كولويزي ولعوالابا على الظهور أمام عملاء جدد عبر الدليل المحلي والإعلانات. لدراسة إدراج نشاطك، أرسل اسم النشاط وتصنيفه والحي ووسيلة التواصل المهنية. لا يُعتبر الإدراج منشورًا قبل التحقق والموافقة. واتساب: +243 891 733 969.";
+      return "MUNGU ANA WEZA منصة عالمية لحلول SaaS والبرمجيات المؤسسية والذكاء الاصطناعي والتحول الرقمي. ويُعد دليل الأنشطة والإعلانات في كولويزي ولعوالابا أحد أسواق الإطلاق، وليس كامل رؤية المنصة. لدراسة إدراج نشاطك، أرسل اسمه وتصنيفه وموقعه ووسيلة التواصل المهنية. لا يُعتبر الإدراج منشورًا قبل التحقق والموافقة. واتساب: +243 891 733 969.";
     }
     if (asksPricingOrPayment) {
-      return "تتحدد التكلفة حسب نوع النشاط ومستوى الظهور المطلوب؛ لا توجد أسعار تلقائية مؤكدة هنا. يمكن اعتماد الدولار كعملة مرجعية والتحصيل بالفرنك الكونغولي. يجب تأكيد توفر M-Pesa وAirtel Money وOrange Money يدويًا قبل الدفع، أما بطاقة Airtel Money الافتراضية فما زالت مخططة. اطلب عرض سعر عبر النموذج أو واتساب: +243 891 733 969.";
+      return "تغطي عروض MUNGU ANA WEZA الحلول السحابية وإدارة الأعمال والذكاء الاصطناعي والهندسة الرقمية. راجع قسم الأسعار للعروض المنشورة أو اطلب عرضًا مخصصًا. يمكن اعتماد الدولار كعملة مرجعية والتحصيل بالفرنك الكونغولي. يجب تأكيد توفر M-Pesa وAirtel Money وOrange Money يدويًا قبل الدفع، أما بطاقة Airtel Money الافتراضية فما زالت مخططة وليست فعالة. واتساب: +243 891 733 969.";
     }
-    return "مرحبًا بك في MUNGU ANA WEZA. نساعد السكان على اكتشاف المتاجر والخدمات المحلية في كولويزي ولعوالابا، ونساعد الأنشطة التجارية على زيادة الظهور واستقبال طلبات العملاء والوصول إلى العملاء والموردين. ما نوع نشاطك أو الخدمة التي تبحث عنها؟ واتساب: +243 891 733 969.";
+    return "مرحبًا بك في MUNGU ANA WEZA — منصة عالمية لحلول SaaS والذكاء الاصطناعي والتحول الرقمي. يضم النظام PIECES PRO / NOVA OS وSOKO MUNGU وMUNGU AI وحلول هندسة الويب والهواتف وERP/CRM. كما أن دليل الأنشطة والإعلانات في كولويزي ولعوالابا أحد أسواق الإطلاق. ما المنتج أو المشروع الذي تريد استكشافه؟ واتساب: +243 891 733 969.";
   }
 
   if (asksBusinessListing) {
-    return "MUNGU ANA WEZA helps businesses in Kolwezi and Lualaba get discovered through a local directory and advertising. To review a listing, share the business name, category, neighborhood, and business contact. A listing is not considered published until it is reviewed and approved. WhatsApp: +243 891 733 969.";
+    return "MUNGU ANA WEZA is a global SaaS, AI, and digital-solutions platform. Business discovery and advertising in Kolwezi and Lualaba are one of its launch-market offers, not the entire platform. To review a listing, share the business name, category, location, and business contact. Publication follows verification and approval. WhatsApp: +243 891 733 969.";
   }
   if (asksPricingOrPayment) {
-    return "Pricing depends on the business type and requested visibility; do not assume an unconfirmed price. USD may be used as a reference while collection is in CDF. M-Pesa, Airtel Money, and Orange Money must be manually confirmed before payment; Airtel Money Virtual Mastercard is planned, not active. Request a quote through the form or WhatsApp: +243 891 733 969.";
+    return "MUNGU ANA WEZA offers SaaS, business-management, AI, and digital-engineering solutions. Refer to the published Pricing section or request a quote for custom scope. USD may be used as a reference while collection is in CDF. M-Pesa, Airtel Money, and Orange Money require manual confirmation before payment; Airtel Money Virtual Mastercard is planned, not active. WhatsApp: +243 891 733 969.";
   }
-  return "Welcome to MUNGU ANA WEZA. We help residents discover local businesses and services in Kolwezi and Lualaba, while helping local providers improve visibility, receive enquiries, and connect with customers and suppliers. What business category or service are you looking for? WhatsApp: +243 891 733 969.";
+  return "Welcome to MUNGU ANA WEZA — Global SaaS, AI & Digital Solutions. Our ecosystem includes PIECES PRO / NOVA OS, SOKO MUNGU, MUNGU AI, and custom Web, Mobile, ERP/CRM engineering. Business discovery and advertising in Kolwezi and Lualaba are one of our launch markets. Which product or project would you like to explore? WhatsApp: +243 891 733 969.";
 }
 
 function getConfiguredGeminiKey(): string | null {
@@ -323,7 +325,7 @@ async function startServer() {
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/'/g, '&apos;');
 
     const wrapLines = (text: string, maxChars: number, maxLines: number): string[] => {
       const words = text.trim().split(/\s+/).filter(Boolean);
