@@ -841,7 +841,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         {
           step: '02.',
           title: 'Règlement Mobile Money ou Bancaire',
-          detail: 'Payez via M-Pesa, Airtel Money, Orange Money ou virement bancaire selon votre devise.',
+          detail: 'Payez via M-Pesa, Airtel Money, Orange Money ou paiement mobile local selon votre devise.',
         },
         {
           step: '03.',
@@ -875,7 +875,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
           iconKey: 'receipt',
           title: 'Facturation & Paiements Vérifiables',
           description:
-            'Tarifs transparents en USD avec factures pro-forma officielles et confirmation traçable par Mobile Money ou virement bancaire.',
+            'Tarifs transparents en USD avec factures pro-forma officielles et confirmation traçable par Mobile Money ou paiement mobile local.',
         },
         {
           index: '04.',
@@ -1395,8 +1395,8 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         'Start with a 7-day free trial of PIECES PRO / NOVA OS and upgrade seamlessly as your branches and team expand.',
       currencyNoteTitle: 'International & Local Payments with Flexible Confirmation',
       currencyNoteBody:
-        'All plans are priced in USD. Payment is flexible across M-Pesa, Airtel Money, Orange Money, and Bank Transfer (local or international) with pro-forma invoicing and guided activation.',
-      paymentMethodsBadge: 'M-Pesa · Airtel Money · Orange Money · Bank Transfer',
+        'All plans are priced in USD. Payment is flexible across M-Pesa, Airtel Money, Orange Money, and Airtel Money Virtual Mastercard (planned; activation subject to integration) with pro-forma invoicing and guided activation.',
+      paymentMethodsBadge: 'M-Pesa · Airtel Money · Orange Money · Airtel Money Virtual Mastercard (planned)',
       selectPlanBtn: 'Select Plan',
       recommendedTag: 'Most Popular',
       plans: [
@@ -1464,7 +1464,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         {
           step: '02.',
           title: 'Choose payment channel',
-          detail: 'Settle via M-Pesa, Airtel Money, Orange Money, or Bank Transfer.',
+          detail: 'Settle via M-Pesa, Airtel Money, Orange Money, or Airtel Money Virtual Mastercard (planned).',
         },
         {
           step: '03.',
@@ -2017,8 +2017,8 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         'ابدأ بتجربة مجانية لمدة 7 أيام على PIECES PRO / NOVA OS، واختر الباقة الملائمة لحجم فريقك ونقاط البيع لديك.',
       currencyNoteTitle: 'دعم الدفع الدولي والمحلي بآلية تأكيد مرنة',
       currencyNoteBody:
-        'الباقات مسعّرة بالدولار الأمريكي (USD)، مع دعم كامل لوسائل الدفع المعتمدة: M-Pesa وAirtel Money وOrange Money والتحويل البنكي، وفق آلية تأكيد مرنة وإصدار فواتير منظمة.',
-      paymentMethodsBadge: 'M-Pesa · Airtel Money · Orange Money · التحويل البنكي',
+        'الباقات مسعّرة بالدولار الأمريكي (USD)، مع دعم كامل لوسائل الدفع المعتمدة: M-Pesa وAirtel Money وOrange Money والدفع المحلي عبر الهاتف، وفق آلية تأكيد مرنة وإصدار فواتير منظمة.',
+      paymentMethodsBadge: 'M-Pesa · Airtel Money · Orange Money · الدفع المحلي عبر الهاتف',
       selectPlanBtn: 'اختر هذه الباقة',
       recommendedTag: 'الأكثر اختياراً',
       plans: [
@@ -2086,7 +2086,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         {
           step: '02.',
           title: 'السداد عبر القناة المناسبة لك',
-          detail: 'اختر الدفع عبر M-Pesa أو Airtel Money أو Orange Money أو التحويل البنكي.',
+          detail: 'اختر الدفع عبر M-Pesa أو Airtel Money أو Orange Money أو الدفع المحلي عبر الهاتف.',
         },
         {
           step: '03.',
@@ -2120,7 +2120,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
           iconKey: 'receipt',
           title: 'فوترة شفافة وتوثيق الدفع',
           description:
-            'تسعير واضح بالدولار الأمريكي مع فواتير رسمية وتأكيد موثق لعمليات السداد عبر Mobile Money أو التحويل البنكي.',
+            'تسعير واضح بالدولار الأمريكي مع فواتير رسمية وتأكيد موثق لعمليات السداد عبر Mobile Money أو الدفع المحلي عبر الهاتف.',
         },
         {
           index: '04.',
