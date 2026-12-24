@@ -141,12 +141,12 @@ export const SOCIAL_PRESETS: Record<Language, Record<SocialSectionId, SocialPres
       hash: '#mungu-ai',
     },
     operations: {
-      title: 'MUANS & MUANS GO — Real-Time Dispatch & API Platform',
+      title: 'MUNGU ANA WEZA — Business Solutions & Operations',
       description:
-        'Coordinate MUANS GO fleet mapping, live delivery dispatch, multi-role operations messaging, and secure Bearer Token API access on munguanaweza.com.',
-      badge: 'MUANS GO · Dispatch',
+        'Explore MUNGU ANA WEZA SaaS solutions, business acquisition tools, management systems, and intelligent assistance.',
+      badge: 'MUNGU Solutions',
       defaultImagePreset: 'dynamic-card',
-      hash: '#operations',
+      hash: '#contact',
     },
     tarifs: {
       title: 'MUNGU ANA WEZA Pricing — Standard $15, Pro $35 & Enterprise',
@@ -199,12 +199,12 @@ export const SOCIAL_PRESETS: Record<Language, Record<SocialSectionId, SocialPres
       hash: '#mungu-ai',
     },
     operations: {
-      title: 'MUANS & MUANS GO — عمليات التوصيل والخرائط وبوابة API',
+      title: 'MUNGU ANA WEZA — حلول الأعمال والإدارة',
       description:
-        'أدِر خريطة MUANS GO الميدانية، وطلبات التوصيل المباشر، والمراسلة متعددة الأدوار، ورموز مصادقة API المحمية عبر منصة MUNGU ANA WEZA.',
-      badge: 'MUANS GO · العمليات',
+        'اكتشف حلول MUNGU ANA WEZA السحابية وأدوات اكتساب العملاء وأنظمة الإدارة والمساعدة الذكية.',
+      badge: 'حلول MUNGU',
       defaultImagePreset: 'dynamic-card',
-      hash: '#operations',
+      hash: '#contact',
     },
     tarifs: {
       title: 'باقات MUNGU ANA WEZA — تجربة 7 أيام، Standard 15$ و Pro 35$',
