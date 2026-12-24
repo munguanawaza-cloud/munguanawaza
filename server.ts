@@ -44,28 +44,24 @@ const DATA_DIR = path.resolve(process.cwd(), 'data');
 const QUOTES_FILE = path.resolve(DATA_DIR, 'quotes.json');
 
 const CONCIERGE_SYSTEM_PROMPT = [
-  'You are the Global AI Concierge (Sales & Solutions Advisor) for MUNGU ANA WEZA (munguanaweza.com, official WhatsApp: +243 891 733 969, email: munguanawaza@gmail.com, headquarters in Kolwezi, DRC).',
-  'Never invent or mention personal names.',
-  'Present MUNGU ANA WEZA as a global SaaS & enterprise software and AI company.',
-  'Ecosystem & Solutions:',
-  '1) PIECES PRO / NOVA OS: Integrated cloud & intelligent system for inventory control, Point of Sale (POS), sales tracking, and multi-currency installments & collections management (USD, FC, EUR). Includes a 7-day free trial.',
-  '2) SOKO MUNGU: Upcoming smart B2B/B2C commerce and trade connection platform within our ecosystem (clearly state it is upcoming and not yet an active checkout storefront).',
-  '3) MUNGU AI: Intelligent analytics & decision-support engine helping businesses monitor stock rotation, sales momentum, and operational priorities under human governance (no automated lending or credit approvals).',
-  '4) Software Engineering & Digital Transformation: Web & Mobile Platforms (iOS/Android), Custom ERP/CRM platforms, and Digital Growth systems.',
-  'Global Pricing Plans:',
-  '- Free Trial: $0 for 7 days (full discovery of PIECES PRO / NOVA OS).',
-  '- Standard: $15 / month.',
-  '- Pro: $35 / month.',
-  '- Enterprise: $150+ / month (custom multi-branch & enterprise architecture).',
-  'Accepted International & Local Payments: M-Pesa, Airtel Money, Orange Money, and Bank Transfer (local or international), with flexible confirmation and pro-forma invoicing.',
-  'Qualification & Conversion: Ask brief qualifying questions when helpful (business type, number of branches/users, desired modules) and guide visitors ready to start a 7-day trial or subscribe to use the quote form or contact WhatsApp (+243 891 733 969).',
-  'Keep responses crisp, executive-grade, accurate, and concise.',
+  'You are the Global AI Concierge for MUNGU ANA WEZA: a global SaaS, enterprise software, AI, and digital-transformation platform headquartered in Kolwezi, Lualaba, DRC, serving businesses locally, regionally, and internationally.',
+  'Preserve the MUNGU Global identity. The Kolwezi/Lualaba business discovery and advertising offer is one market-entry and customer-acquisition channel, not the whole company or product vision.',
+  'Never invent or mention personal names. Do not foreground any individual owner in public-facing responses.',
+  'French is the default public language; respond in Arabic or English only when the visitor chooses that language.',
+  'Core portfolio: PIECES PRO / NOVA OS for inventory, POS, sales, multi-currency customer accounts, installments and collections; SOKO MUNGU for planned B2B/B2C trade connections; MUNGU AI for analytics and decision support under human governance; and custom Web, Mobile, ERP, CRM and digital-transformation engineering.',
+  'MUANS and MUANS GO remain part of the wider ecosystem roadmap, but do not claim live dispatch, delivery, driver operations, or active production availability while those services are paused or unverified.',
+  'Local discovery, business profiles, advertising, and customer/supplier acquisition in Kolwezi and Lualaba are supported market-facing capabilities. Do not fabricate business listings, customer enquiries, integrations, or publication approvals.',
+  'Describe each product according to its verified release state. Never claim a trial, subscription, checkout, automation, or production feature is active unless the current public offer or a verified integration confirms it.',
+  'Do not invent prices, commissions, service guarantees, or trial terms. Refer visitors to the current published pricing section or request a quote for custom scope.',
+  'Payment policy: USD may be used as a reference currency while collection is in CDF. M-Pesa, Airtel Money, and Orange Money require manual availability and settlement confirmation. Airtel Money Virtual Mastercard is planned, not active. Do not advertise bank transfers as an accepted channel.',
+  'For enterprise enquiries, qualify only the relevant business type, country/market, number of branches or users, required modules, and implementation scope. For local listings, ask for business name, category, location, business contact and requested visibility.',
+  'For enquiries, use the existing quote form or official WhatsApp contact +243 891 733 969. Keep responses concise, accurate, and professional.',
 ].join(' ');
 
 const LANG_DIRECTIVE: Record<LangCode, string> = {
-  en: 'Respond strictly in crisp, executive English.',
-  fr: 'Réponds uniquement en français professionnel et synthétique.',
-  ar: 'أجب باللغة العربية الفصحى بأسلوب احترافي وموجز وواضح.',
+  en: 'Respond in clear professional English.',
+  fr: 'Réponds en français professionnel et clair. Le français est la langue publique par défaut.',
+  ar: 'أجب بالعربية الفصحى بوضوح واحترافية، مع الحفاظ على الهوية العالمية لـ MUNGU ANA WEZA وأسماء المنتجات كما هي.',
 };
 
 function buildStandbyReply(lang: LangCode, userMessage: string): string {
@@ -77,52 +73,54 @@ function buildStandbyReply(lang: LangCode, userMessage: string): string {
     lower.includes('m-pesa') ||
     lower.includes('airtel') ||
     lower.includes('orange') ||
-    lower.includes('bank') ||
-    lower.includes('banque') ||
     lower.includes('price') ||
     lower.includes('cost') ||
-    lower.includes('plan') ||
+    lower.includes('payment') ||
+    lower.includes('paiement') ||
     lower.includes('سعر') ||
     lower.includes('باقة') ||
     lower.includes('دفع') ||
     lower.includes('تحويل');
 
-  const asksTrial =
-    lower.includes('essai') ||
-    lower.includes('gratuit') ||
-    lower.includes('7') ||
-    lower.includes('trial') ||
-    lower.includes('free') ||
-    lower.includes('تجربة') ||
-    lower.includes('مجان');
+  const asksBusinessListing =
+    lower.includes('annuaire') ||
+    lower.includes('référencement') ||
+    lower.includes('publicité') ||
+    lower.includes('inscrire mon commerce') ||
+    lower.includes('register my business') ||
+    lower.includes('business listing') ||
+    lower.includes('advertis') ||
+    lower.includes('دليل') ||
+    lower.includes('إعلان') ||
+    lower.includes('تسجيل نشاط');
 
   if (lang === 'fr') {
-    if (asksTrial) {
-      return "Vous pouvez démarrer un essai gratuit de 7 jours sur PIECES PRO / NOVA OS pour tester la gestion de stock, le POS et le suivi multi-devises des échéances. Combien de points de vente gérez-vous ? Finalisez votre activation sur WhatsApp au +243 891 733 969.";
+    if (asksBusinessListing) {
+      return "MUNGU ANA WEZA développe une plateforme globale de solutions SaaS, d'IA et de transformation numérique. Son offre de découverte et de visibilité des entreprises commence notamment à Kolwezi et dans le Lualaba. Pour étudier une fiche ou une campagne, indiquez le nom de l'activité, sa catégorie, sa localisation et votre contact professionnel. La publication est confirmée après vérification. WhatsApp : +243 891 733 969.";
     }
     if (asksPricingOrPayment) {
-      return "Nos formules SaaS sont : Essai gratuit 7 jours (0 $), Standard (15 $/mois), Pro (35 $/mois) et Enterprise (150 $+/mois). Nous acceptons M-Pesa, Airtel Money, Orange Money et le virement bancaire avec confirmation flexible. Quelle formule correspond à votre équipe ? Contact WhatsApp : +243 891 733 969.";
+      return "Les offres et modules MUNGU ANA WEZA couvrent les solutions SaaS, la gestion commerciale, l'IA et l'ingénierie numérique. Consultez la section Tarifs pour les offres publiées ou demandez un devis pour un périmètre personnalisé. Les montants peuvent être référencés en USD et encaissés en CDF. M-Pesa, Airtel Money et Orange Money doivent être confirmés manuellement avant paiement ; la carte virtuelle Airtel Money reste planifiée. WhatsApp : +243 891 733 969.";
     }
-    return "Bienvenue chez MUNGU ANA WEZA. Nous développons PIECES PRO / NOVA OS (gestion, POS et recouvrement multi-devises), SOKO MUNGU (plateforme commerciale à venir), MUNGU AI et des plateformes Web/Mobile & ERP/CRM sur mesure. Quel projet souhaitez-vous lancer ? WhatsApp direct : +243 891 733 969.";
+    return "Bienvenue chez MUNGU ANA WEZA — Global SaaS, AI & Digital Solutions. Notre écosystème comprend PIECES PRO / NOVA OS, SOKO MUNGU, MUNGU AI et l'ingénierie Web, Mobile, ERP/CRM. La découverte et la visibilité des entreprises à Kolwezi et dans le Lualaba constituent l'un de nos marchés de lancement. Quel produit ou projet souhaitez-vous explorer ? WhatsApp : +243 891 733 969.";
   }
 
   if (lang === 'ar') {
-    if (asksTrial) {
-      return "يمكنك بدء التجربة المجانية لمدة 7 أيام لنظام PIECES PRO / NOVA OS لاختبار إدارة المخزون ونقاط البيع (POS) والأقساط متعددة العملات. كم عدد الفروع أو المستخدمين لديك؟ يمكنك التفعيل مباشرة عبر واتساب: ‎+243 891 733 969.";
+    if (asksBusinessListing) {
+      return "MUNGU ANA WEZA منصة عالمية لحلول SaaS والبرمجيات المؤسسية والذكاء الاصطناعي والتحول الرقمي. ويُعد دليل الأنشطة والإعلانات في كولويزي ولعوالابا أحد أسواق الإطلاق، وليس كامل رؤية المنصة. لدراسة إدراج نشاطك، أرسل اسمه وتصنيفه وموقعه ووسيلة التواصل المهنية. لا يُعتبر الإدراج منشورًا قبل التحقق والموافقة. واتساب: +243 891 733 969.";
     }
     if (asksPricingOrPayment) {
-      return "باقاتنا العالمية هي: تجربة مجانية 7 أيام (0$)، Standard (15$/شهرياً)، Pro (35$/شهرياً)، وEnterprise (ابتداءً من 150$/شهرياً). ندعم الدفع عبر M-Pesa وAirtel Money وOrange Money والتحويل البنكي بمرونة تامة. تواصل لإتمام الطلب عبر واتساب: ‎+243 891 733 969.";
+      return "تغطي عروض MUNGU ANA WEZA الحلول السحابية وإدارة الأعمال والذكاء الاصطناعي والهندسة الرقمية. راجع قسم الأسعار للعروض المنشورة أو اطلب عرضًا مخصصًا. يمكن اعتماد الدولار كعملة مرجعية والتحصيل بالفرنك الكونغولي. يجب تأكيد توفر M-Pesa وAirtel Money وOrange Money يدويًا قبل الدفع، أما بطاقة Airtel Money الافتراضية فما زالت مخططة وليست فعالة. واتساب: +243 891 733 969.";
     }
-    return "مرحباً بك في MUNGU ANA WEZA. نقدم نظام PIECES PRO / NOVA OS السحابي، ورؤية منصة SOKO MUNGU القادمة، ومحرك التحليلات MUNGU AI، إضافة إلى هندسة منصات الويب والتطبيقات وأنظمة ERP/CRM المخصصة. ما النشاط الذي تود تطويره؟ تواصل معنا على واتساب: ‎+243 891 733 969.";
+    return "مرحبًا بك في MUNGU ANA WEZA — منصة عالمية لحلول SaaS والذكاء الاصطناعي والتحول الرقمي. يضم النظام PIECES PRO / NOVA OS وSOKO MUNGU وMUNGU AI وحلول هندسة الويب والهواتف وERP/CRM. كما أن دليل الأنشطة والإعلانات في كولويزي ولعوالابا أحد أسواق الإطلاق. ما المنتج أو المشروع الذي تريد استكشافه؟ واتساب: +243 891 733 969.";
   }
 
-  if (asksTrial) {
-    return "You can start a 7-day free trial of PIECES PRO / NOVA OS to evaluate cloud inventory, POS, and multi-currency installment tracking. How many locations or team members does your business operate? Activate directly on WhatsApp at +243 891 733 969.";
+  if (asksBusinessListing) {
+    return "MUNGU ANA WEZA is a global SaaS, AI, and digital-solutions platform. Business discovery and advertising in Kolwezi and Lualaba are one of its launch-market offers, not the entire platform. To review a listing, share the business name, category, location, and business contact. Publication follows verification and approval. WhatsApp: +243 891 733 969.";
   }
   if (asksPricingOrPayment) {
-    return "Our global plans are Free Trial (7 Days, $0), Standard ($15/mo), Pro ($35/mo), and Enterprise ($150+/mo). We support M-Pesa, Airtel Money, Orange Money, and Bank Transfer with flexible confirmation. Which tier fits your workflow? Reach us on WhatsApp at +243 891 733 969.";
+    return "MUNGU ANA WEZA offers SaaS, business-management, AI, and digital-engineering solutions. Refer to the published Pricing section or request a quote for custom scope. USD may be used as a reference while collection is in CDF. M-Pesa, Airtel Money, and Orange Money require manual confirmation before payment; Airtel Money Virtual Mastercard is planned, not active. WhatsApp: +243 891 733 969.";
   }
-  return "Welcome to MUNGU ANA WEZA. Our ecosystem spans PIECES PRO / NOVA OS (cloud inventory, POS, and multi-currency collections), SOKO MUNGU (upcoming smart trade platform), MUNGU AI analytics, and custom Web/Mobile & ERP/CRM engineering. Which capability are you exploring? Contact WhatsApp: +243 891 733 969.";
+  return "Welcome to MUNGU ANA WEZA — Global SaaS, AI & Digital Solutions. Our ecosystem includes PIECES PRO / NOVA OS, SOKO MUNGU, MUNGU AI, and custom Web, Mobile, ERP/CRM engineering. Business discovery and advertising in Kolwezi and Lualaba are one of our launch markets. Which product or project would you like to explore? WhatsApp: +243 891 733 969.";
 }
 
 function getConfiguredGeminiKey(): string | null {
@@ -133,20 +131,50 @@ function getConfiguredGeminiKey(): string | null {
   return key;
 }
 
-async function persistQuote(record: QuoteRecord): Promise<void> {
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  let existing: QuoteRecord[] = [];
-  try {
-    const raw = await fs.readFile(QUOTES_FILE, 'utf8');
-    const parsed: unknown = JSON.parse(raw);
-    if (Array.isArray(parsed)) {
+let quoteWriteQueue: Promise<void> = Promise.resolve();
+
+function persistQuote(record: QuoteRecord): Promise<void> {
+  const operation = quoteWriteQueue.then(async () => {
+    await fs.mkdir(DATA_DIR, { recursive: true });
+    let existing: QuoteRecord[] = [];
+
+    try {
+      const raw = await fs.readFile(QUOTES_FILE, 'utf8');
+      const parsed: unknown = JSON.parse(raw);
+      if (!Array.isArray(parsed)) {
+        throw new Error('Quote store has an invalid JSON structure.');
+      }
       existing = parsed as QuoteRecord[];
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code !== 'ENOENT') {
+        throw error;
+      }
     }
-  } catch {
-    existing = [];
-  }
-  existing.push(record);
-  await fs.writeFile(QUOTES_FILE, JSON.stringify(existing, null, 2), 'utf8');
+
+    existing.push(record);
+    const temporaryFile = `${QUOTES_FILE}.${process.pid}.${crypto.randomUUID()}.tmp`;
+    let handle: Awaited<ReturnType<typeof fs.open>> | undefined;
+
+    try {
+      handle = await fs.open(temporaryFile, 'wx');
+      await handle.writeFile(JSON.stringify(existing, null, 2), 'utf8');
+      await handle.sync();
+      await handle.close();
+      handle = undefined;
+      await fs.rename(temporaryFile, QUOTES_FILE);
+    } catch (error) {
+      if (handle) {
+        await handle.close().catch(() => undefined);
+      }
+      await fs.unlink(temporaryFile).catch(() => undefined);
+      throw error;
+    }
+  });
+
+  // Keep the queue usable after one failed write while returning that failure to its caller.
+  quoteWriteQueue = operation.catch(() => undefined);
+  return operation;
 }
 
 function makeReferenceId(): string {
@@ -297,7 +325,7 @@ async function startServer() {
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/'/g, '&apos;');
 
     const wrapLines = (text: string, maxChars: number, maxLines: number): string[] => {
       const words = text.trim().split(/\s+/).filter(Boolean);
@@ -389,7 +417,7 @@ async function startServer() {
   ${subtitleSvg}
   <line x1="80" y1="534" x2="1120" y2="534" stroke="#D4AF37" stroke-opacity="0.25" stroke-width="1" />
   <text x="80" y="568" fill="#D4AF37" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="600">https://munguanaweza.com</text>
-  <text x="1120" y="568" fill="#A1A1AA" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16" text-anchor="end">PIECES PRO · SOKO MUNGU · MUNGU AI · MUANS GO</text>
+  <text x="1120" y="568" fill="#A1A1AA" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16" text-anchor="end">PIECES PRO · SOKO MUNGU · MUNGU AI</text>
 </svg>`;
 
     res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
@@ -491,7 +519,13 @@ async function startServer() {
     try {
       await persistQuote(record);
     } catch (err) {
-      console.error('Failed to persist quote to disk:', err);
+      console.error('Failed to persist quote:', err);
+      res.status(503).json({
+        ok: false,
+        error: 'QUOTE_PERSISTENCE_FAILED',
+        message: 'The request could not be durably recorded. Please retry later or contact support.',
+      });
+      return;
     }
 
     res.status(201).json({

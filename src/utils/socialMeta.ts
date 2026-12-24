@@ -83,10 +83,10 @@ export const SOCIAL_PRESETS: Record<Language, Record<SocialSectionId, SocialPres
       hash: '#mungu-ai',
     },
     operations: {
-      title: 'MUANS & MUANS GO — Dispatch & Logistique Temps Réel',
+      title: 'MUANS & MUANS GO — Modules de l’écosystème MUNGU Global',
       description:
-        'Gérez la carte opérationnelle MUANS GO, les courses de livraison, la messagerie multi-rôles et l’authentification API sécurisée de MUNGU ANA WEZA.',
-      badge: 'MUANS GO · Dispatch',
+        'Découvrez la vision opérationnelle MUANS et MUANS GO au sein de l’écosystème global MUNGU ANA WEZA. Les fonctions de dispatch et de livraison restent en roadmap tant que leur lancement n’est pas confirmé.',
+      badge: 'MUANS · Roadmap',
       defaultImagePreset: 'dynamic-card',
       hash: '#operations',
     },
@@ -141,10 +141,10 @@ export const SOCIAL_PRESETS: Record<Language, Record<SocialSectionId, SocialPres
       hash: '#mungu-ai',
     },
     operations: {
-      title: 'MUANS & MUANS GO — Real-Time Dispatch & API Platform',
+      title: 'MUANS & MUANS GO — MUNGU Global Ecosystem Modules',
       description:
-        'Coordinate MUANS GO fleet mapping, live delivery dispatch, multi-role operations messaging, and secure Bearer Token API access on munguanaweza.com.',
-      badge: 'MUANS GO · Dispatch',
+        'Explore the MUANS and MUANS GO operational roadmap within the global MUNGU ANA WEZA ecosystem. Dispatch and delivery features remain roadmap items until launch is verified.',
+      badge: 'MUANS · Roadmap',
       defaultImagePreset: 'dynamic-card',
       hash: '#operations',
     },
@@ -199,10 +199,10 @@ export const SOCIAL_PRESETS: Record<Language, Record<SocialSectionId, SocialPres
       hash: '#mungu-ai',
     },
     operations: {
-      title: 'MUANS & MUANS GO — عمليات التوصيل والخرائط وبوابة API',
+      title: 'MUANS & MUANS GO — وحدات ضمن منظومة MUNGU Global',
       description:
-        'أدِر خريطة MUANS GO الميدانية، وطلبات التوصيل المباشر، والمراسلة متعددة الأدوار، ورموز مصادقة API المحمية عبر منصة MUNGU ANA WEZA.',
-      badge: 'MUANS GO · العمليات',
+        'تعرّف على خارطة MUANS وMUANS GO التشغيلية ضمن منظومة MUNGU ANA WEZA العالمية. تظل وظائف التوصيل والتوزيع ضمن خارطة الطريق حتى تأكيد إطلاقها.',
+      badge: 'MUANS · خارطة الطريق',
       defaultImagePreset: 'dynamic-card',
       hash: '#operations',
     },
