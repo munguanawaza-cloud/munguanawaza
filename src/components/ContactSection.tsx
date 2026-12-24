@@ -111,16 +111,18 @@ export function ContactSection({
       });
 
       const data = (await response.json()) as { ok?: boolean; referenceId?: string };
-      if (response.ok && data.ok) {
-        setReferenceId(data.referenceId ?? '');
+      const persistedReference = typeof data.referenceId === 'string' ? data.referenceId.trim() : '';
+
+      if (response.ok && data.ok === true && persistedReference) {
+        setReferenceId(persistedReference);
+        setSubmitted(true);
       } else {
-        setReferenceId(`WA-${Date.now().toString().slice(-6)}`);
+        // Never label a request as saved unless the server confirms durable persistence.
+        setError(t.form.persistenceError);
       }
-      setSubmitted(true);
     } catch {
-      // Static-hosting fallback: still generate clean WhatsApp summary without blocking user
-      setReferenceId(`WA-${Date.now().toString().slice(-6)}`);
-      setSubmitted(true);
+      // Keep the form data visible and let the visitor use the direct WhatsApp fallback.
+      setError(t.form.persistenceError);
     } finally {
       setIsSubmitting(false);
     }
