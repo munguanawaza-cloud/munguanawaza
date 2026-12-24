@@ -3,7 +3,6 @@ import { AgentEfficiencyCalculatorSection } from './components/AgentEfficiencyCa
 import { AIAssistant } from './components/AIAssistant';
 import { ContactSection } from './components/ContactSection';
 import { EngineeringSection } from './components/EngineeringSection';
-import { ErrorBoundary } from './components/ErrorBoundary';
 import { Footer } from './components/Footer';
 import { HeroSection } from './components/HeroSection';
 import { MunguAISection } from './components/MunguAISection';
