@@ -83,12 +83,12 @@ export const SOCIAL_PRESETS: Record<Language, Record<SocialSectionId, SocialPres
       hash: '#mungu-ai',
     },
     operations: {
-      title: 'MUNGU ANA WEZA — Solutions & Opérations d’Entreprise',
+      title: 'MUANS & MUANS GO — Modules de l’écosystème MUNGU Global',
       description:
-        'Découvrez les solutions SaaS, l’acquisition commerciale, les outils de gestion et l’assistance intelligente de MUNGU ANA WEZA.',
-      badge: 'Solutions MUNGU',
+        'Découvrez la vision opérationnelle MUANS et MUANS GO au sein de l’écosystème global MUNGU ANA WEZA. Les fonctions de dispatch et de livraison restent en roadmap tant que leur lancement n’est pas confirmé.',
+      badge: 'MUANS · Roadmap',
       defaultImagePreset: 'dynamic-card',
-      hash: '#contact',
+      hash: '#operations',
     },
     tarifs: {
       title: 'Tarifs MUNGU ANA WEZA — Standard 15 $, Pro 35 $ & Enterprise',
@@ -141,12 +141,12 @@ export const SOCIAL_PRESETS: Record<Language, Record<SocialSectionId, SocialPres
       hash: '#mungu-ai',
     },
     operations: {
-      title: 'MUNGU ANA WEZA — Business Solutions & Operations',
+      title: 'MUANS & MUANS GO — MUNGU Global Ecosystem Modules',
       description:
-        'Explore MUNGU ANA WEZA SaaS solutions, business acquisition tools, management systems, and intelligent assistance.',
-      badge: 'MUNGU Solutions',
+        'Explore the MUANS and MUANS GO operational roadmap within the global MUNGU ANA WEZA ecosystem. Dispatch and delivery features remain roadmap items until launch is verified.',
+      badge: 'MUANS · Roadmap',
       defaultImagePreset: 'dynamic-card',
-      hash: '#contact',
+      hash: '#operations',
     },
     tarifs: {
       title: 'MUNGU ANA WEZA Pricing — Standard $15, Pro $35 & Enterprise',
@@ -199,12 +199,12 @@ export const SOCIAL_PRESETS: Record<Language, Record<SocialSectionId, SocialPres
       hash: '#mungu-ai',
     },
     operations: {
-      title: 'MUNGU ANA WEZA — حلول الأعمال والإدارة',
+      title: 'MUANS & MUANS GO — وحدات ضمن منظومة MUNGU Global',
       description:
-        'اكتشف حلول MUNGU ANA WEZA السحابية وأدوات اكتساب العملاء وأنظمة الإدارة والمساعدة الذكية.',
-      badge: 'حلول MUNGU',
+        'تعرّف على خارطة MUANS وMUANS GO التشغيلية ضمن منظومة MUNGU ANA WEZA العالمية. تظل وظائف التوصيل والتوزيع ضمن خارطة الطريق حتى تأكيد إطلاقها.',
+      badge: 'MUANS · خارطة الطريق',
       defaultImagePreset: 'dynamic-card',
-      hash: '#contact',
+      hash: '#operations',
     },
     tarifs: {
       title: 'باقات MUNGU ANA WEZA — تجربة 7 أيام، Standard 15$ و Pro 35$',
