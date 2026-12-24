@@ -83,12 +83,12 @@ export const SOCIAL_PRESETS: Record<Language, Record<SocialSectionId, SocialPres
       hash: '#mungu-ai',
     },
     operations: {
-      title: 'MUANS & MUANS GO — Dispatch & Logistique Temps Réel',
+      title: 'MUNGU ANA WEZA — Solutions & Opérations d’Entreprise',
       description:
-        'Gérez la carte opérationnelle MUANS GO, les courses de livraison, la messagerie multi-rôles et l’authentification API sécurisée de MUNGU ANA WEZA.',
-      badge: 'MUANS GO · Dispatch',
+        'Découvrez les solutions SaaS, l’acquisition commerciale, les outils de gestion et l’assistance intelligente de MUNGU ANA WEZA.',
+      badge: 'Solutions MUNGU',
       defaultImagePreset: 'dynamic-card',
-      hash: '#operations',
+      hash: '#contact',
     },
     tarifs: {
       title: 'Tarifs MUNGU ANA WEZA — Standard 15 $, Pro 35 $ & Enterprise',
