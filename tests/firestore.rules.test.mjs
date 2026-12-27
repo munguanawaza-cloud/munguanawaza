@@ -158,3 +158,97 @@ test('verified admin custom claim can moderate pending ads', async () => {
     updatedAt: serverTimestamp()
   }));
 });
+
+test('existing connection health document is get-only and cannot be listed or written', async () => {
+  const db = env.unauthenticatedContext().firestore();
+  await assertSucceeds(getDoc(doc(db, 'test', 'connection')));
+  await assertFails(getDocs(collection(db, 'test')));
+  await assertFails(setDoc(doc(db, 'test', 'connection'), { ok: true }));
+});
+
+test('verified operator can create only a valid pending order owned by their uid', async () => {
+  const db = env.authenticatedContext('driver1', { email_verified: true }).firestore();
+  const validOrder = {
+    creatorUid: 'driver1', creatorName: 'Driver One', customer: 'Customer One',
+    details: 'Collect package from merchant', status: 'pending',
+    acceptedByUid: '', acceptedByName: '',
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+  };
+  await assertSucceeds(setDoc(doc(db, 'orders', 'order-valid'), validOrder));
+  await assertFails(setDoc(doc(db, 'orders', 'order-spoofed'), {
+    ...validOrder, creatorUid: 'driver2'
+  }));
+  await assertFails(setDoc(doc(db, 'orders', 'order-forged'), {
+    ...validOrder, status: 'completed'
+  }));
+});
+
+test('verified chat users cannot spoof sender identity or claim admin role', async () => {
+  const db = env.authenticatedContext('employee1', { email_verified: true }).firestore();
+  const message = {
+    channel: 'kolwezi-dispatch', senderUid: 'employee1', senderName: 'Employee One',
+    senderRole: 'Employé', message: 'Pickup ready', createdAt: serverTimestamp()
+  };
+  await assertSucceeds(setDoc(doc(db, 'kolwezi_chat', 'message-valid'), message));
+  await assertFails(setDoc(doc(db, 'kolwezi_chat', 'message-spoofed'), {
+    ...message, senderUid: 'employee2'
+  }));
+  await assertFails(setDoc(doc(db, 'kolwezi_chat', 'message-fake-admin'), {
+    ...message, senderRole: 'Admin'
+  }));
+});
+
+test('non-admin cannot skip pending order to completed or change immutable creator fields', async () => {
+  await env.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'orders', 'order-transition'), {
+      creatorUid: 'creator1', creatorName: 'Creator One', customer: 'Customer One',
+      details: 'Deliver package', status: 'pending', acceptedByUid: '', acceptedByName: '',
+      createdAt: Timestamp.fromDate(new Date('2026-12-01T00:00:00Z')),
+      updatedAt: Timestamp.fromDate(new Date('2026-12-01T00:00:00Z'))
+    });
+  });
+  const db = env.authenticatedContext('driver1', { email_verified: true }).firestore();
+  await assertFails(updateDoc(doc(db, 'orders', 'order-transition'), {
+    status: 'completed', updatedAt: serverTimestamp()
+  }));
+  await assertFails(updateDoc(doc(db, 'orders', 'order-transition'), {
+    creatorUid: 'driver1', updatedAt: serverTimestamp()
+  }));
+});
+
+test('verified operator can accept a pending order and its creator can complete it', async () => {
+  await env.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'orders', 'order-lifecycle'), {
+      creatorUid: 'creator1', creatorName: 'Creator One', customer: 'Customer One',
+      details: 'Deliver package', status: 'pending', acceptedByUid: '', acceptedByName: '',
+      createdAt: Timestamp.fromDate(new Date('2026-12-01T00:00:00Z')),
+      updatedAt: Timestamp.fromDate(new Date('2026-12-01T00:00:00Z'))
+    });
+  });
+  const operator = env.authenticatedContext('driver1', { email_verified: true }).firestore();
+  await assertSucceeds(updateDoc(doc(operator, 'orders', 'order-lifecycle'), {
+    status: 'accepted', acceptedByUid: 'driver1', acceptedByName: 'Driver One',
+    updatedAt: serverTimestamp()
+  }));
+  const creator = env.authenticatedContext('creator1', { email_verified: true }).firestore();
+  await assertSucceeds(updateDoc(doc(creator, 'orders', 'order-lifecycle'), {
+    status: 'completed', updatedAt: serverTimestamp()
+  }));
+});
+
+test('chat messages are immutable to ordinary users and deletable only by an admin', async () => {
+  await env.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'admins', 'admin1'), { createdAt: Timestamp.now() });
+    await setDoc(doc(context.firestore(), 'kolwezi_chat', 'message-existing'), {
+      channel: 'kolwezi-dispatch', senderUid: 'employee1', senderName: 'Employee One',
+      senderRole: 'Employé', message: 'Existing dispatch note', createdAt: Timestamp.now()
+    });
+  });
+  const employee = env.authenticatedContext('employee1', { email_verified: true }).firestore();
+  await assertFails(updateDoc(doc(employee, 'kolwezi_chat', 'message-existing'), {
+    message: 'Edited note'
+  }));
+  await assertFails(deleteDoc(doc(employee, 'kolwezi_chat', 'message-existing')));
+  const admin = env.authenticatedContext('admin1', { email_verified: true }).firestore();
+  await assertSucceeds(deleteDoc(doc(admin, 'kolwezi_chat', 'message-existing')));
+});
