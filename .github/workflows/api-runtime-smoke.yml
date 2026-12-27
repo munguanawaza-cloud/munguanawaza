@@ -1,7 +1,7 @@
 name: MUNGU API Runtime Smoke
 on:
   push:
-    branches: ["feat/mungu-api-health-smoke"]
+    branches: ["main", "feat/mungu-api-health-smoke"]
   pull_request:
     branches: ["main"]
   workflow_dispatch:
