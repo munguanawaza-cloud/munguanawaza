@@ -3,10 +3,8 @@ import { AgentEfficiencyCalculatorSection } from './components/AgentEfficiencyCa
 import { AIAssistant } from './components/AIAssistant';
 import { ContactSection } from './components/ContactSection';
 import { EngineeringSection } from './components/EngineeringSection';
-import { ErrorBoundary } from './components/ErrorBoundary';
 import { Footer } from './components/Footer';
 import { HeroSection } from './components/HeroSection';
-import { MuansOperationsSection } from './components/MuansOperationsSection';
 import { MunguAISection } from './components/MunguAISection';
 import { Navbar } from './components/Navbar';
 import { PiecesProSection } from './components/PiecesProSection';
@@ -125,17 +123,6 @@ export default function App() {
           onDeployAgents={() => scrollToContactWithPlan('mungu-ai')}
           onOpenAssistant={() => setAssistantOpen(true)}
         />
-        <ErrorBoundary
-          fallbackTitle={t.operations.errorBoundary.fallbackTitle}
-          fallbackMessage={t.operations.errorBoundary.fallbackMessage}
-          retryLabel={t.operations.errorBoundary.retryLabel}
-        >
-          <MuansOperationsSection
-            t={t.operations}
-            lang={lang}
-            isRtl={isRtl}
-          />
-        </ErrorBoundary>
         <EngineeringSection
           t={t.engineering}
           isRtl={isRtl}

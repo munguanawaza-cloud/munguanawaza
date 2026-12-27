@@ -540,7 +540,7 @@ function KolweziMapCanvas({
         </div>
       </div>
 
-      {/* MUANS GO Partner Pinning & Offline Snapshot Actions */}
+      {/* Local Business Directory Partner Pins & Offline Map Snapshot */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
           <button
