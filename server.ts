@@ -40,8 +40,8 @@ interface ChatHistoryItem {
   text: string;
 }
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
-const QUOTES_FILE = path.resolve(DATA_DIR, 'quotes.json');
+const DATA_DIR = path.resolve(process.env.DATA_DIR?.trim() || path.join(process.cwd(), 'data'));
+const QUOTES_FILE = path.join(DATA_DIR, 'quotes.json');
 
 const CONCIERGE_SYSTEM_PROMPT = [
   'You are the Global AI Concierge (Sales & Solutions Advisor) for MUNGU ANA WEZA (munguanaweza.com, official WhatsApp: +243 891 733 969, email: munguanawaza@gmail.com, headquarters in Kolwezi, DRC).',
@@ -133,20 +133,49 @@ function getConfiguredGeminiKey(): string | null {
   return key;
 }
 
-async function persistQuote(record: QuoteRecord): Promise<void> {
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  let existing: QuoteRecord[] = [];
-  try {
-    const raw = await fs.readFile(QUOTES_FILE, 'utf8');
-    const parsed: unknown = JSON.parse(raw);
-    if (Array.isArray(parsed)) {
+let quoteWriteQueue: Promise<void> = Promise.resolve();
+
+function persistQuote(record: QuoteRecord): Promise<void> {
+  const operation = quoteWriteQueue.then(async () => {
+    await fs.mkdir(DATA_DIR, { recursive: true });
+    let existing: QuoteRecord[] = [];
+
+    try {
+      const raw = await fs.readFile(QUOTES_FILE, 'utf8');
+      const parsed: unknown = JSON.parse(raw);
+      if (!Array.isArray(parsed)) {
+        throw new Error('Quote store has an invalid JSON structure.');
+      }
       existing = parsed as QuoteRecord[];
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code !== 'ENOENT') {
+        throw error;
+      }
     }
-  } catch {
-    existing = [];
-  }
-  existing.push(record);
-  await fs.writeFile(QUOTES_FILE, JSON.stringify(existing, null, 2), 'utf8');
+
+    existing.push(record);
+    const temporaryFile = `${QUOTES_FILE}.${process.pid}.${crypto.randomUUID()}.tmp`;
+    let handle: Awaited<ReturnType<typeof fs.open>> | undefined;
+
+    try {
+      handle = await fs.open(temporaryFile, 'wx');
+      await handle.writeFile(JSON.stringify(existing, null, 2), 'utf8');
+      await handle.sync();
+      await handle.close();
+      handle = undefined;
+      await fs.rename(temporaryFile, QUOTES_FILE);
+    } catch (error) {
+      if (handle) {
+        await handle.close().catch(() => undefined);
+      }
+      await fs.unlink(temporaryFile).catch(() => undefined);
+      throw error;
+    }
+  });
+
+  quoteWriteQueue = operation.catch(() => undefined);
+  return operation;
 }
 
 function makeReferenceId(): string {
