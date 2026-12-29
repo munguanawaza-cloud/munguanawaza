@@ -2,12 +2,18 @@ services:
   - type: web
     name: munguanaweza
     runtime: node
-    plan: free
+    plan: starter
+    disk:
+      name: munguanaweza-data
+      mountPath: /var/data
+      sizeGB: 1
     buildCommand: npm install && npm run build
     startCommand: npx tsx server.ts
     envVars:
       - key: NODE_ENV
         value: production
+      - key: DATA_DIR
+        value: /var/data
       - key: GEMINI_API_KEY
         sync: false
       - key: VITE_GOOGLE_MAPS_API_KEY
