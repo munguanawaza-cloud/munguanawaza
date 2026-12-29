@@ -40,8 +40,8 @@ interface ChatHistoryItem {
   text: string;
 }
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
-const QUOTES_FILE = path.resolve(DATA_DIR, 'quotes.json');
+const DATA_DIR = path.resolve(process.env.DATA_DIR?.trim() || path.join(process.cwd(), 'data'));
+const QUOTES_FILE = path.join(DATA_DIR, 'quotes.json');
 
 const CONCIERGE_SYSTEM_PROMPT = [
   'You are the Global AI Concierge for MUNGU ANA WEZA: a global SaaS, enterprise software, AI, and digital-transformation platform headquartered in Kolwezi, Lualaba, DRC, serving businesses locally, regionally, and internationally.',
