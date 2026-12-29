@@ -111,16 +111,21 @@ export function ContactSection({
       });
 
       const data = (await response.json()) as { ok?: boolean; referenceId?: string };
-      if (response.ok && data.ok) {
-        setReferenceId(data.referenceId ?? '');
-      } else {
-        setReferenceId(`WA-${Date.now().toString().slice(-6)}`);
+      if (!response.ok || data.ok !== true || !data.referenceId) {
+        throw new Error('QUOTE_NOT_CONFIRMED');
       }
+
+      setReferenceId(data.referenceId);
       setSubmitted(true);
     } catch {
-      // Static-hosting fallback: still generate clean WhatsApp summary without blocking user
-      setReferenceId(`WA-${Date.now().toString().slice(-6)}`);
-      setSubmitted(true);
+      // Never claim that a request was received unless the API confirms durable storage.
+      setError(
+        lang === 'ar'
+          ? 'تعذر تأكيد حفظ طلبك. لم يتم تسجيله بعد؛ يرجى التواصل معنا عبر واتساب لإرساله مباشرة.'
+          : lang === 'en'
+            ? 'We could not confirm that your request was saved. It has not been registered yet; please contact us on WhatsApp to send it directly.'
+            : "Nous n'avons pas pu confirmer l'enregistrement de votre demande. Elle n'est pas encore enregistrée ; contactez-nous sur WhatsApp pour l'envoyer directement."
+      );
     } finally {
       setIsSubmitting(false);
     }

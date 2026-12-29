@@ -491,7 +491,12 @@ async function startServer() {
     try {
       await persistQuote(record);
     } catch (err) {
-      console.error('Failed to persist quote to disk:', err);
+      console.error('Failed to persist quote:', err);
+      res.status(503).json({
+        ok: false,
+        error: 'QUOTE_STORAGE_UNAVAILABLE',
+      });
+      return;
     }
 
     res.status(201).json({
